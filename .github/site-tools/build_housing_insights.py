@@ -89,7 +89,19 @@ def build_page(data_path: Path, template_path: Path, output_path: Path) -> None:
     html = template_path.read_text(encoding="utf-8")
     for token, value in render_cards(data).items():
         html = html.replace(token, value)
-    if "{{" in html or "}}" in html:
+    approved_site_tokens = {
+        "{{COMPANY_NAME}}", "{{PHONE_DISPLAY}}", "{{PHONE_TEL}}", "{{PHONE_E164}}",
+        "{{FAX_DISPLAY}}", "{{FAX_E164}}", "{{EMAIL}}", "{{EMAIL_HREF}}", "{{NPI}}",
+        "{{OFFICE_ADDRESS}}", "{{OFFICE_CITY}}", "{{OFFICE_LOCALITY}}", "{{OFFICE_REGION_CODE}}", "{{MAP_URL}}", "{{BUSINESS_HOURS}}",
+        "{{APPOINTMENT_LABEL}}", "{{APPOINTMENT_LOWER}}", "{{MAILING_ADDRESS}}", "{{INTAKE_HERO}}",
+        "{{INTAKE_CONTACT}}", "{{HOME_HIRING_HEADING}}", "{{HOME_HIRING_COPY}}",
+        "{{CAREERS_STATUS}}", "{{HOLIDAY_NOTICE}}", "{{STAFF_PROFILES}}",
+        "{{BOARD_LISTINGS}}", "{{BOARD_ROBOTS}}",
+    }
+    remainder = html
+    for token in approved_site_tokens:
+        remainder = remainder.replace(token, "")
+    if "{{" in remainder or "}}" in remainder:
         raise ValueError("Unresolved template token in Housing Insights page")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(html, encoding="utf-8", newline="\n")

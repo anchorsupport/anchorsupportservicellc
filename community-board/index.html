@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="See staff-reviewed community requests for essential household items coordinated by {{COMPANY_NAME}}." />
+  <meta name="theme-color" content="#00335f" />
+  <meta name="robots" content="{{BOARD_ROBOTS}}" />
+  <link rel="canonical" href="https://anchorsupportservice.com/community-board/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Community Needs Board | {{COMPANY_NAME}}" />
+  <meta property="og:description" content="Staff-reviewed community requests for essential household items." />
+  <meta property="og:url" content="https://anchorsupportservice.com/community-board/" />
+  <meta property="og:image" content="https://anchorsupportservice.com/anchor-logo.png" />
+  <meta property="og:site_name" content="{{COMPANY_NAME}}" />
+  <title>Community Needs Board | {{COMPANY_NAME}}</title>
+  <link rel="icon" href="../anchor-favicon.png" type="image/png" sizes="256x256" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body class="community-board-page">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/" aria-label="{{COMPANY_NAME}} home">
+        <picture><source srcset="../anchor-logo-display.webp" type="image/webp" /><img class="site-logo" src="../anchor-logo.png" width="1254" height="1254" decoding="async" alt="{{COMPANY_NAME}} logo" /></picture>
+        <div class="brand-text"><strong>{{COMPANY_NAME}}</strong><small>Tenancy Support Services</small></div>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-controls="primary-navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="primary-navigation" aria-label="Primary navigation">
+        <a href="/#home">Home</a><a href="/#services">Services</a><a href="/#eligibility">Eligibility</a><a href="/#support">Who We Support</a><a href="/#resources">Resources</a><a href="/housing-insights/">Housing Insights</a><a href="/#contact">Contact</a><a href="/partners/">Partners</a><a href="/careers/">Careers</a><a href="/community-board/" aria-current="page">Community Board</a><a href="/policy.html">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content">
+    <section class="hero community-board-hero">
+      <div class="container">
+        <p class="eyebrow">Community Support</p>
+        <h1>Community Needs Board</h1>
+        <p class="hero-lead">A staff-coordinated place to share general needs for essential household items and help coordinate community offers.</p>
+      </div>
+    </section>
+    <section class="section section-white">
+      <div class="container community-board-content">
+        <p class="community-board-safety">Anchor staff review requests and coordinate any offers. This board does not accept public posts, registrations, comments, fundraising, or payments. It does not publish client information or contributor contact details. Items are not guaranteed to be distributed, and clients and contributors do not contact one another directly.</p>
+        <div class="community-board-grid">{{BOARD_LISTINGS}}</div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><h3>{{COMPANY_NAME}}</h3><p>Housing-related support and tenancy support services in Missoula, Montana.</p></div>
+      <div><h4>Site Navigation</h4><nav class="footer-nav" aria-label="Footer navigation"><a href="/">Home</a><a href="/#services">Services</a><a href="/housing-insights/">Housing Insights</a><a href="/partners/">Partners</a><a href="/careers/">Careers</a><a href="/community-board/" aria-current="page">Community Board</a><a href="/policy.html">Privacy Policy</a></nav></div>
+      <div><h4>Contact</h4><p>Phone: <a href="tel:{{PHONE_TEL}}">{{PHONE_DISPLAY}}</a></p><p>Email: <a href="mailto:{{EMAIL_HREF}}">{{EMAIL}}</a></p><p>Hours: {{BUSINESS_HOURS}}</p><p class="footer-office-location"><strong>Office ({{APPOINTMENT_LABEL}}):</strong><br />{{OFFICE_ADDRESS}}<br />{{OFFICE_CITY}}</p></div>
+    </div>
+    <div class="footer-bar"><p>&copy; 2026 {{COMPANY_NAME}}. All rights reserved.</p></div>
+  </footer>
+  <script src="../script.js"></script>
+</body>
+</html>

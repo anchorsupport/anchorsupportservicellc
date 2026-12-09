@@ -6,11 +6,13 @@ The `main` branch of `anchorsupport/anchorsupportservicellc` is the source of tr
 
 | Public area | Source of truth |
 | --- | --- |
-| Homepage, service/eligibility content, intake availability, contact, questionnaire, office location, navigation and footer | `index.html` |
+| Homepage, service/eligibility content, intake availability, contact, questionnaire, office location, navigation and footer | `index.html`; repeated business facts are rendered from `.github/site-tools/public_site_config.json` by `.github/site-tools/build_site.py` |
 | Shared branding, layout, responsive behavior, mobile navigation and focus styles | `styles.css`, `script.js` |
 | Logo, favicon, founder photo and public service photos | `anchor-logo.png`, `anchor-logo-display.webp`, `anchor-favicon.png`, `alex-ceo-picture.png`, `alex-ceo-picture-display.webp`, `scotty-housing-navigator.jpg`, `scotty-housing-navigator pic.jpg` |
 | Careers status announcement | `careers/index.html`; the homepage no-openings callout is in `index.html`; the previous applicant PDF is retained in the repository but excluded from the public-site allowlist while applications are closed. |
 | Landlord and community partner information | `partners/index.html` |
+| Community Needs Board (empty until approved requests are enabled) | `community-board/index.html`, `.github/site-tools/public_site_config.json`, `.github/site-tools/build_site.py`; operating guide: `docs/COMMUNITY_BOARD_OPERATIONS.md` |
+| Reusable staff profile cards | `#team` in `index.html` and `render_staff_profiles()` in `.github/site-tools/build_site.py`; approved profiles only, no unapproved staff content is published |
 | Curated housing data, community progress, and public reporting | `housing-insights/housing-insights-data.json`, `housing-insights/page-template.html`, generated as `housing-insights/index.html` by `.github/site-tools/build_housing_insights.py` |
 | Privacy policy and its compatibility route | `policy.html`, `privacy-policy.html` |
 | Telephone inquiry and two-step paperwork instructions | `secure-paperwork.html` |
@@ -21,7 +23,7 @@ The `main` branch of `anchorsupport/anchorsupportservicellc` is the source of tr
 
 ## Approved navigation and branding
 
-The shared primary navigation is Home, Services, Eligibility, Who We Support, Resources, Housing Insights, Contact, Partners, Careers, and Privacy Policy. Keep existing section IDs and routes so bookmarks continue to work. The footer repeats important section, Careers, Partners, Privacy Policy, and contact links. The visual identity uses Anchor navy (`#00335f`), teal (`#0c747d`), bright teal (`#2fc7bf`), coral (`#f25f4c`), gold (`#e9a93a`), and cream backgrounds. Preserve the existing Anchor logo and image appearance; display WebP derivatives are for the website while original assets remain available for print/PDF source use.
+The shared primary navigation is Home, Services, Eligibility, Who We Support, Resources, Housing Insights, Contact, Partners, Careers, Community Board, and Privacy Policy. Keep existing section IDs and routes so bookmarks continue to work. The Community Board stays `noindex` and out of the sitemap while it is empty. The visual identity uses Anchor navy (`#00335f`), teal (`#0c747d`), bright teal (`#2fc7bf`), coral (`#f25f4c`), gold (`#e9a93a`), and cream backgrounds. Preserve the existing Anchor logo and image appearance; display WebP derivatives are for the website while original assets remain available for print/PDF source use.
 
 ## Housing Insights updates
 
@@ -29,13 +31,14 @@ Edit `housing-insights/housing-insights-data.json` to add, revise, or remove a s
 
 ## Public business information
 
-The contact section in `index.html` is the source for business contact details: (406) 219-7035, fax (406) 540-7982, `info@anchorsupportservice.com`, Monday through Friday, 8:00 AM?5:00 PM by appointment only, and the Missoula office at 3010 Santa Fe Ct, Suite 208. The temporary holiday notice is in `#holiday-office-closures`; review and remove it after January 1, 2027. The mailing address is PO Box 17021, 3150 Great Northern Loop, Missoula, Montana 59808-7021. Verify factual changes with the owner before publishing them.
+`.github/site-tools/public_site_config.json` is the single source for the company name, office and mailing addresses, phone, fax, general email, hours, appointment requirement, hiring status, intake status and holiday dates. The build substitutes its values into the allowlisted HTML and generates future holiday notices from configured dates in Mountain Time. The current configured contact values match the live/recently approved repository baseline; the NPI and remaining company facts were not independently checked against a separate approved company-record document in this task. Confirm changes with the owner before publishing.
 
 ## Careers, partners and intake
 
 - Anchor is not currently hiring and is not accepting new employment applications. `careers/index.html` contains the approved announcement. Do not publish an active vacancy, application link, or old job-description PDF while this status remains in effect.
 - The Partners page explains landlord/property-manager coordination, housing stability, confidentiality, scope limitations, and future partnership resources.
-- New-client inquiries are open. The General Interest Questionnaire is for general inquiries only and must not solicit sensitive health or Medicaid information. Telephone intake remains available through the listed business phone.
+- New-client inquiries are open. The General Interest Questionnaire is for general inquiries only and must not solicit sensitive health or Medicaid information. Telephone intake remains available through the listed business phone. The current secure-paperwork route still states online forms are unavailable.
+- The Community Needs Board has no active requests, is disabled in the config, and is excluded from search indexing until approved content is ready. See `docs/COMMUNITY_BOARD_OPERATIONS.md` before any future listing.
 - The original workflow is Step 1 Medicaid Eligibility Consent, then Medicaid review, then Step 2 TSS referral/PA paperwork when Anchor directs the applicant to proceed. The current public `secure-paperwork.html` page states that online paperwork is not yet available. Do not activate historical or applicant-specific Jotform invite links until reusable blank signing sessions, applicant isolation, routing, notifications, and HIPAA/BAA coverage have been verified by the administrator and approved by the owner.
 
 ## Build, test and publish
@@ -50,7 +53,7 @@ python .github/site-tools/build_site.py
 python .github/site-tools/website_qa.py --root dist/public-site
 ```
 
-The QA suite checks 11 viewport widths from 320 through 1920 px; route/asset/link integrity; intake and questionnaire pathways; the no-openings Careers status and absence of active application links; holiday dates and office-hours placement; Partners; mobile menu and Privacy Policy access; console and page errors; accessibility basics; and inactive Jotform safeguards.
+The QA suite checks 11 viewport widths from 320 through 1920 px; route/asset/link integrity; intake and questionnaire pathways; the no-openings Careers status and absence of active application links; date-filtered holiday dates and early closures; Partners; the empty/private Community Board state; mobile menu and Privacy Policy access; console and page errors; accessibility basics; and inactive Jotform safeguards.
 
 ## Release archive and rollback
 

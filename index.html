@@ -3,33 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Anchor Support Service LLC provides housing-related support and Tenancy Support Services information for eligible adults in Missoula County and Missoula, Montana." />
+  <meta name="description" content="{{COMPANY_NAME}} provides housing-related support and Tenancy Support Services information for eligible adults in Missoula County, Montana." />
   <meta name="theme-color" content="#00335f" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://anchorsupportservice.com/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Anchor Support Service LLC | Missoula County Tenancy Support Services" />
+  <meta property="og:title" content="{{COMPANY_NAME}} | Missoula County Tenancy Support Services" />
   <meta property="og:description" content="Housing-related support and Tenancy Support Services information for eligible adults in Missoula County, Montana." />
   <meta property="og:url" content="https://anchorsupportservice.com/" />
   <meta property="og:image" content="https://anchorsupportservice.com/anchor-logo.png" />
-  <meta property="og:site_name" content="Anchor Support Service LLC" />
+  <meta property="og:site_name" content="{{COMPANY_NAME}}" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Anchor Support Service LLC | Missoula County Tenancy Support Services" />
+  <meta name="twitter:title" content="{{COMPANY_NAME}} | Missoula County Tenancy Support Services" />
   <meta name="twitter:description" content="Housing-related support and Tenancy Support Services information for eligible adults in Missoula County, Montana." />
   <meta name="twitter:image" content="https://anchorsupportservice.com/anchor-logo.png" />
-  <title>Anchor Support Service LLC | Missoula County Tenancy Support Services</title>
+  <title>{{COMPANY_NAME}} | Missoula County Tenancy Support Services</title>
   <link rel="icon" href="anchor-favicon.png" type="image/png" sizes="256x256" />
   <link rel="stylesheet" href="styles.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "name": "Anchor Support Service LLC",
+    "name": "{{COMPANY_NAME}}",
     "url": "https://anchorsupportservice.com/",
     "logo": "https://anchorsupportservice.com/anchor-logo.png",
-    "telephone": "+1-406-219-7035",
-    "faxNumber": "+1-406-540-7982",
-    "email": "info@anchorsupportservice.com",
+    "telephone": "{{PHONE_E164}}",
+    "faxNumber": "{{FAX_E164}}",
+    "email": "{{EMAIL}}",
+    "address": {"@type": "PostalAddress", "streetAddress": "{{OFFICE_ADDRESS}}", "addressLocality": "{{OFFICE_LOCALITY}}", "addressRegion": "{{OFFICE_REGION_CODE}}", "addressCountry": "US"},
     "areaServed": {
       "@type": "AdministrativeArea",
       "name": "Missoula County, Montana"
@@ -42,10 +43,10 @@
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="container nav-inner">
-      <a class="brand" href="#home" aria-label="Anchor Support Service LLC home">
-        <picture><source srcset="anchor-logo-display.webp" type="image/webp" /><img class="site-logo" src="anchor-logo.png" width="1254" height="1254" decoding="async" alt="Anchor Support Service LLC logo" onerror="this.style.display='none'; document.querySelector('.brand-text').style.display='flex';"  /></picture>
+      <a class="brand" href="#home" aria-label="{{COMPANY_NAME}} home">
+        <picture><source srcset="anchor-logo-display.webp" type="image/webp" /><img class="site-logo" src="anchor-logo.png" width="1254" height="1254" decoding="async" alt="{{COMPANY_NAME}} logo" onerror="this.style.display='none'; document.querySelector('.brand-text').style.display='flex';"  /></picture>
         <div class="brand-text">
-          <strong>Anchor Support Service LLC</strong>
+          <strong>{{COMPANY_NAME}}</strong>
           <small>Tenancy Support Services</small>
         </div>
       </a>
@@ -64,6 +65,7 @@
         <a href="#contact">Contact</a>
         <a href="/partners/">Partners</a>
         <a href="/careers/">Careers</a>
+        <a href="/community-board/">Community Board</a>
         <a href="/policy.html">Privacy Policy</a>
       </nav>
     </div>
@@ -74,10 +76,10 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">Missoula-based tenancy support</p>
-          <h1>Anchor Support Service LLC</h1>
+          <h1>{{COMPANY_NAME}}</h1>
           <h2 class="hero-supporting-heading">Housing support with clear next steps</h2>
           <p class="hero-lead">Organized tenancy support, service planning, and documentation for eligible adults navigating housing-related needs in Missoula County, Montana.</p>
-          <p class="intake-notice" role="status"><strong>New client inquiries are open.</strong> Contact Anchor to discuss availability and next steps. An inquiry does not guarantee services or determine eligibility.</p>
+          <p class="intake-notice" role="status">{{INTAKE_HERO}}</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#services">Explore Services</a>
             <a class="button button-secondary" href="#contact">Contact Anchor</a>
@@ -87,8 +89,8 @@
         </div>
         <aside class="hero-card home-careers-callout" aria-labelledby="home-careers-title">
           <p class="eyebrow">Careers</p>
-          <h2 id="home-careers-title">No Current Openings</h2>
-          <p>We are not accepting new employment applications at this time. Please check the Careers page for future opportunities.</p>
+          <h2 id="home-careers-title">{{HOME_HIRING_HEADING}}</h2>
+          <p>{{HOME_HIRING_COPY}}</p>
           <a class="button button-primary" href="/careers/">Careers at Anchor</a>
         </aside>
       </div>
@@ -102,35 +104,28 @@
           <p>Services are organized around practical next steps, respectful communication, and clear records.</p>
         </div>
         <div class="service-grid">
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">🏠</div>
-            <h3>Housing-related support</h3>
-            <p>Help preparing for housing-related meetings, referrals, and next steps.</p>
+          <article class="service-card"><h3>Housing search and navigation</h3><p>Explore housing options, prepare for viewings, and map out practical next steps toward a stable home.</p></article>
+          <article class="service-card"><h3>Rental applications and documents</h3><p>Organize application materials, gather requested documents, and prepare reasonable-accommodation requests when appropriate.</p></article>
+          <article class="service-card"><h3>Tenancy retention</h3><p>Build skills and plans for lease responsibilities, communication, housing routines, and responding to tenancy concerns.</p></article>
+          <article class="service-card"><h3>Landlord communication</h3><p>Prepare for housing conversations and coordinate with landlords when the client authorizes contact or another valid basis applies.</p></article>
+          <article class="service-card"><h3>Housing budgeting and planning</h3><p>Review housing-related costs and plan around rent, utilities, move-in needs, and individual priorities.</p></article>
+          <article class="service-card"><h3>Community resource navigation</h3><p>Connect with local housing, health, legal, financial, and community resources; each organization determines its own eligibility and availability.</p></article>
+          <article class="service-card"><h3>Individualized housing stabilization</h3><p>Set person-centered goals, coordinate follow-up, and address housing barriers within an applicable service plan.</p></article>
+        </div>
+        <div class="service-program-grid">
+          <article class="service-program-card" id="move-in-assistance">
+            <p class="eyebrow">HEART Waiver Tenancy Support Services</p>
+            <h3>Housing Application &amp; Move-In Assistance</h3>
+            <p>Finding housing can be financially challenging. Eligible individuals participating in Montana&rsquo;s HEART Waiver Tenancy Support Services may qualify for assistance with rental application fees and security deposits as part of approved pre-tenancy services.</p>
+            <p>Anchor can help clients understand and navigate available options. Eligibility, provider approval, prior authorization, applicable limits, and program requirements determine whether assistance is available. No financial assistance, approval, or housing placement is guaranteed.</p>
+            <p class="service-policy-links">Official information: <a href="https://dphhs.mt.gov/assets/BHDD/HeartWaiver/603_TSS-Eligibility_and_Enrollment_eff.1.1.25.pdf" target="_blank" rel="noopener noreferrer">Policy 603</a>, <a href="https://www.dphhs.mt.gov/assets/BHDD/HeartWaiver/605_TSS-TSS_eff.1.1.25.pdf" target="_blank" rel="noopener noreferrer">Policy 605</a>, and <a href="https://dphhs.mt.gov/assets/BHDD/HeartWaiver/606_TSS-application_fee_and_security_deposit_assistance_eff.1.1.25.pdf" target="_blank" rel="noopener noreferrer">Policy 606</a>.</p>
           </article>
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">🧭</div>
-            <h3>Tenancy support planning</h3>
-            <p>Assistance with tenancy support plans, records, and follow-up tasks.</p>
-          </article>
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">🔗</div>
-            <h3>Resource navigation</h3>
-            <p>Help connecting to relevant housing, health, and community resources in the Missoula area.</p>
-          </article>
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">📋</div>
-            <h3>Client follow-up and coordination</h3>
-            <p>Follow-up that keeps service tasks moving and communication clear.</p>
-          </article>
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">📝</div>
-            <h3>Documentation and service planning</h3>
-            <p>Careful preparation of service notes, plans, and referral records.</p>
-          </article>
-          <article class="service-card">
-            <div class="service-icon" aria-hidden="true">🤝</div>
-            <h3>Landlord and community coordination</h3>
-            <p>When appropriate, help coordinating with landlords and local service partners.</p>
+          <article class="service-program-card service-program-card-secondary" id="additional-housing-resources">
+            <p class="eyebrow">Additional resource navigation</p>
+            <h3>Additional Housing Stabilization Resources</h3>
+            <p>Anchor may help individuals explore other housing-stabilization resources, including Montana&rsquo;s Individualized Specialized Services Program (Goal 189), also called Individual Specialized Services in DPHHS Policy 305NM. Depending on individual circumstances and program approval, resources may support certain short-term housing needs and essential living expenses.</p>
+            <p>Eligibility and funding are determined through applicable program requirements. Assistance and immediate housing placement are not guaranteed. Anchor does not represent itself as a Goal 189 administering provider.</p>
+            <p class="service-policy-links"><a href="https://dphhs.mt.gov/bhdd/mentalhealthservices/Goal189" target="_blank" rel="noopener noreferrer">Learn about Goal 189 from Montana DPHHS</a> and read <a href="https://dphhs.mt.gov/assets/BHDD/SubstanceAbuse/305NMGoal189.pdf" target="_blank" rel="noopener noreferrer">Policy 305NM</a>.</p>
           </article>
         </div>
       </div>
@@ -142,13 +137,13 @@
           <div class="office-update-copy">
             <p class="eyebrow">Office Location Update</p>
             <h2 id="office-location-update-title">A new Missoula office, by appointment</h2>
-            <p>Anchor Support Service is now meeting with clients at our new Missoula office location. Our office is available by appointment only. Please contact us to schedule a visit.</p>
+            <p>Anchor Support Service is now meeting with clients at our new Missoula office location. Our office is available {{APPOINTMENT_LOWER}}. Please contact us to schedule a visit.</p>
           </div>
           <div class="office-update-details">
-            <strong>By Appointment Only</strong>
-            <address>3010 Santa Fe Ct, Suite 208<br />Missoula, Montana</address>
+            <strong>{{APPOINTMENT_LABEL}}</strong>
+            <address>{{OFFICE_ADDRESS}}<br />{{OFFICE_CITY}}</address>
             <p>Walk-ins are not available.</p>
-            <a class="button button-primary" href="https://www.google.com/maps/search/?api=1&amp;query=3010%20Santa%20Fe%20Ct%20Suite%20208%20Missoula%20Montana" target="_blank" rel="noopener noreferrer" aria-label="View map to the new office, opens in a new tab">View Office Map</a>
+            <a class="button button-primary" href="{{MAP_URL}}" target="_blank" rel="noopener noreferrer" aria-label="View map to the new office, opens in a new tab">View Office Map</a>
           </div>
         </article>
       </div>
@@ -177,7 +172,7 @@
         <div class="section-header section-heading">
           <p class="eyebrow">About Anchor Support</p>
           <h2>Organized, respectful housing-related support</h2>
-          <p>Anchor Support Service LLC provides organized, respectful housing-related support for adults navigating local systems. The agency focuses on clear communication, careful documentation, and follow-through that helps people stay connected to appropriate resources.</p>
+          <p>{{COMPANY_NAME}} provides organized, respectful housing-related support for adults navigating local systems. The agency focuses on clear communication, careful documentation, and follow-through that helps people stay connected to appropriate resources.</p>
         </div>
         <div class="about-grid">
           <div class="about-card">
@@ -220,7 +215,7 @@
           </article>
           <article class="note-card">
             <h3>Careful note</h3>
-            <p>This information is a general overview only. Final eligibility is determined through the appropriate referral, assessment, and service planning process. Anchor Support Service LLC does not guarantee housing placement, financial assistance, Medicaid approval, Tenancy Support Services eligibility, prior authorization, application fee support, deposit support, landlord approval, or approval by another agency or program.</p>
+            <p>This information is a general overview only. Final eligibility is determined through the appropriate referral, assessment, and service planning process. {{COMPANY_NAME}} does not guarantee housing placement, financial assistance, Medicaid approval, Tenancy Support Services eligibility, prior authorization, rental application fee or security-deposit assistance, landlord approval, or approval by another agency or program. Any assistance available through HEART Waiver TSS depends on program eligibility, an approved provider, prior authorization, applicable limits, and program requirements.</p>
           </article>
         </div>
       </div>
@@ -239,7 +234,7 @@
             <p>Read general information from DPHHS about Montana's Healing and Ending Addiction Through Recovery and Treatment waiver.</p>
             <a class="resource-link" href="https://dphhs.mt.gov/heartwaiver" target="_blank" rel="noopener noreferrer" aria-label="Learn About HEART, opens in a new tab">
               <span>Learn About HEART</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">&#8599;</span>
             </a>
           </article>
           <article class="resource-card official-resource-card">
@@ -247,7 +242,7 @@
             <p>Apply for or manage Montana health coverage assistance through the official DPHHS application portal.</p>
             <a class="resource-link" href="https://apply.mt.gov/access/jsp/access/Home.jsp" target="_blank" rel="noopener noreferrer" aria-label="Apply / Manage Benefits, opens in a new tab">
               <span>Apply / Manage Benefits</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">&#8599;</span>
             </a>
           </article>
         </div>
@@ -258,8 +253,8 @@
       <div class="container">
         <div class="section-header section-heading">
           <p class="eyebrow">Our Team</p>
-          <h2>A provider model built around dignity, documentation, and follow-through</h2>
-          <p>Anchor Support Service LLC is building a responsive, person-centered tenancy support model focused on respectful communication, careful records, and steady follow-through for adults navigating housing-related needs.</p>
+          <h2>Meet Our Team</h2>
+          <p>Our team supports housing stability through respectful communication, clear coordination, and person-centered follow-through.</p>
         </div>
 
         <div class="team-values-grid" aria-label="Anchor Support Service team approach">
@@ -278,17 +273,17 @@
         </div>
 
         <div class="founder-section">
-          <h3>About the Founder</h3>
+          <h3>Founder &amp; Chief Executive Officer</h3>
           <article class="team-card founder-card">
             <div class="team-card-top">
               <div class="team-badge">Founder & Chief Executive Officer</div>
             </div>
             <div class="team-hero">
-              <picture><source srcset="alex-ceo-picture-display.webp" type="image/webp" /><img class="team-photo" src="alex-ceo-picture.png" width="517" height="490" loading="lazy" decoding="async" alt="Photo of Alex Sanchez Jr., founder and CEO of Anchor Support Service LLC" onerror="this.style.display='none';" /></picture>
+              <picture><source srcset="alex-ceo-picture-display.webp" type="image/webp" /><img class="team-photo" src="alex-ceo-picture.png" width="517" height="490" loading="lazy" decoding="async" alt="Photo of Alex Sanchez Jr., founder and CEO of {{COMPANY_NAME}}" onerror="this.style.display='none';" /></picture>
             </div>
             <h3>Alex Sanchez Jr.</h3>
             <p class="team-role">Founder &amp; Chief Executive Officer</p>
-            <p>Alex Sanchez Jr. is the Founder and Chief Executive Officer of Anchor Support Service LLC. His work is rooted in housing stability, practical service coordination, and helping people navigate systems with dignity, clarity, and follow-through.</p>
+            <p>Alex Sanchez Jr. is the Founder and Chief Executive Officer of {{COMPANY_NAME}}. His work is rooted in housing stability, practical service coordination, and helping people navigate systems with dignity, clarity, and follow-through.</p>
             <details class="bio-details">
               <summary>Read full bio</summary>
               <div class="bio-details-content">
@@ -299,6 +294,7 @@
             </details>
           </article>
         </div>
+        <div class="staff-profile-grid" id="staff-profiles">{{STAFF_PROFILES}}</div>
       </div>
     </section>
 
@@ -339,7 +335,7 @@
             <p>Centralized housing access information for Missoula&rsquo;s houseless response system.</p>
             <a class="resource-link" href="https://www.ci.missoula.mt.us/3104/Missoula-Coordinated-Entry-System-MCES" target="_blank" rel="noopener noreferrer" aria-label="Visit MCES, opens in a new tab">
               <span>Visit MCES</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">&#8599;</span>
             </a>
           </article>
           <article class="resource-card">
@@ -347,7 +343,7 @@
             <p>Housing program, subsidized housing, homeless program, and application information.</p>
             <a class="resource-link" href="https://www.missoulahousing.org/" target="_blank" rel="noopener noreferrer" aria-label="Visit MHA, opens in a new tab">
               <span>Visit MHA</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">&#8599;</span>
             </a>
           </article>
           <article class="resource-card">
@@ -355,7 +351,7 @@
             <p>Free, confidential connection to health and human service resources across Montana.</p>
             <a class="resource-link" href="https://montana211.org/" target="_blank" rel="noopener noreferrer" aria-label="Visit Montana 211, opens in a new tab">
               <span>Visit Montana 211</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">&#8599;</span>
             </a>
           </article>
           <article class="resource-card">
@@ -363,7 +359,7 @@
             <p>Local community action and housing resource information for Missoula County.</p>
             <a class="resource-link" href="https://humanresourcecouncil.org/" target="_blank" rel="noopener noreferrer" aria-label="Visit HRC, opens in a new tab">
               <span>Visit HRC</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">&#8599;</span>
             </a>
           </article>
           <article class="resource-card">
@@ -371,7 +367,7 @@
             <p>Fair housing information and resources related to housing rights and discrimination protections.</p>
             <a class="resource-link" href="https://montanafairhousing.org/" target="_blank" rel="noopener noreferrer" aria-label="Visit Montana Fair Housing, opens in a new tab">
               <span>Visit Montana Fair Housing</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">&#8599;</span>
             </a>
           </article>
           <article class="resource-card">
@@ -379,7 +375,7 @@
             <p>Federal housing and rental assistance information.</p>
             <a class="resource-link" href="https://www.hud.gov/" target="_blank" rel="noopener noreferrer" aria-label="Visit HUD, opens in a new tab">
               <span>Visit HUD</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">&#8599;</span>
             </a>
           </article>
           <article class="resource-card">
@@ -387,7 +383,7 @@
             <p>Public transportation information for Missoula.</p>
             <a class="resource-link" href="https://mountainline.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Mountain Line, opens in a new tab">
               <span>Visit Mountain Line</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">&#8599;</span>
             </a>
           </article>
         </div>
@@ -415,56 +411,46 @@
         <div class="contact-copy">
           <div class="section-header section-heading">
             <p class="eyebrow">Contact and Updates</p>
-            <h2>Contact Anchor Support Service LLC</h2>
-            <p>Anchor is accepting new-client inquiries. Contact us to discuss availability and the referral and assessment process. An inquiry does not guarantee services, housing, financial assistance, Medicaid approval, Tenancy Support Services eligibility, prior authorization, or approval by another agency or program.</p>
+            <h2>Contact {{COMPANY_NAME}}</h2>
+            <p>{{INTAKE_CONTACT}}</p>
             <p class="privacy-warning">The General Interest Questionnaire is for general inquiries only; it is not a secure Medicaid enrollment form. Do not submit sensitive medical, Medicaid, or identifying information through the questionnaire or ordinary email.</p>
             <p>If this is an emergency, call 911. If you are in emotional distress or a mental health crisis, call or text 988.</p>
           </div>
           <div class="contact-actions">
             <a class="button button-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSeae9eGYlUxB4MeFz2V6wtrWI_awH7uM_E0AykRIPcDMjRBGQ/viewform" target="_blank" rel="noopener noreferrer">General Interest Questionnaire</a>
-            <a class="button button-link" href="tel:4062197035">Call Anchor</a>
+            <a class="button button-link" href="tel:{{PHONE_TEL}}">Call Anchor</a>
             <a class="button button-link" href="secure-paperwork.html">View Intake Steps</a>
-            <a class="button button-link" href="mailto:info@anchorsupportservice.com">Email Anchor</a>
+            <a class="button button-link" href="mailto:{{EMAIL_HREF}}">Email Anchor</a>
           </div>
         </div>
         <div class="contact-panel">
           <div class="contact-details" aria-label="Anchor Support Service contact details">
             <div class="contact-detail-card">
               <strong>Phone</strong>
-              <p><a href="tel:4062197035">(406) 219-7035</a></p>
+              <p><a href="tel:{{PHONE_TEL}}">{{PHONE_DISPLAY}}</a></p>
             </div>
             <div class="contact-detail-card">
               <strong>Fax</strong>
-              <p>(406) 540-7982</p>
+              <p>{{FAX_DISPLAY}}</p>
             </div>
             <div class="contact-detail-card email-card">
               <strong>Email</strong>
-              <p><a href="mailto:info@anchorsupportservice.com">info@anchorsupportservice.com</a></p>
+              <p><a href="mailto:{{EMAIL_HREF}}">{{EMAIL}}</a></p>
             </div>
             <div class="contact-detail-card">
               <strong>Hours</strong>
-              <p>Monday through Friday, 8:00 AM&#8211;5:00 PM, by appointment only.</p>
+              <p>{{BUSINESS_HOURS}}, {{APPOINTMENT_LOWER}}.</p>
             </div>
-            <!-- Temporary holiday notice: review and remove after January 1, 2027. -->
-            <section class="contact-detail-card contact-detail-card-wide holiday-closure-card" id="holiday-office-closures" aria-labelledby="holiday-office-closures-title">
-              <h3 id="holiday-office-closures-title">Upcoming Holiday Office Closures</h3>
-              <ul class="holiday-closure-dates">
-                <li>Thanksgiving Day: <time datetime="2026-11-26">Thursday, November 26, 2026</time></li>
-                <li>Christmas Day: <time datetime="2026-12-25">Friday, December 25, 2026</time></li>
-                <li>New Year&#8217;s Day: <time datetime="2027-01-01">Friday, January 1, 2027</time></li>
-              </ul>
-              <p>Anchor Support Service LLC will be closed in observance of Thanksgiving Day, Christmas Day, and New Year&#8217;s Day on the dates listed above. Our regular business hours are Monday through Friday, 8:00 AM&#8211;5:00 PM, by appointment only.</p>
-              <p>Messages received during these closures will be reviewed when regular business operations resume. Thank you for your understanding, and we wish our clients, partners, and community a safe and peaceful holiday season.</p>
-            </section>
+            {{HOLIDAY_NOTICE}}
             <div class="contact-detail-card contact-detail-card-wide office-location-card">
-              <strong>Office (By Appointment Only)</strong>
-              <address>3010 Santa Fe Ct, Suite 208<br />Missoula, Montana</address>
+              <strong>Office ({{APPOINTMENT_LABEL}})</strong>
+              <address>{{OFFICE_ADDRESS}}<br />{{OFFICE_CITY}}</address>
               <p>Walk-ins are not available. Please contact us to schedule a visit.</p>
-              <a href="https://www.google.com/maps/search/?api=1&amp;query=3010%20Santa%20Fe%20Ct%20Suite%20208%20Missoula%20Montana" target="_blank" rel="noopener noreferrer" aria-label="View map to the new office, opens in a new tab">View Office Map</a>
+              <a href="{{MAP_URL}}" target="_blank" rel="noopener noreferrer" aria-label="View map to the new office, opens in a new tab">View Office Map</a>
             </div>
             <div class="contact-detail-card contact-detail-card-wide mailing-address">
               <strong>Mailing Address</strong>
-              <p>Anchor Support Service LLC<br>PO Box 17021<br>3150 Great Northern Loop<br>Missoula, Montana 59808-7021</p>
+              <p>{{COMPANY_NAME}}<br />{{MAILING_ADDRESS}}</p>
             </div>
           </div>
         </div>
@@ -475,7 +461,7 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div>
-        <h3>Anchor Support Service LLC</h3>
+        <h3>{{COMPANY_NAME}}</h3>
         <p>Housing-related support and tenancy support services in Missoula, Montana.</p>
       </div>
       <div>
@@ -491,22 +477,22 @@
           <a href="/housing-insights/">Housing Insights</a>
           <a href="#contact">Contact</a>
           <a href="/partners/">Partners</a>
-          <a href="/careers/">Careers</a>
+          <a href="/careers/">Careers</a><a href="/community-board/">Community Board</a>
           <a href="/policy.html">Privacy Policy</a>
         </nav>
       </div>
       <div>
         <h4>Contact</h4>
-        <p>Phone: <a href="tel:4062197035">(406) 219-7035</a></p>
-        <p>Fax: (406) 540-7982</p>
-        <p>Email: <a href="mailto:info@anchorsupportservice.com">info@anchorsupportservice.com</a></p>
-        <p>Hours: Monday–Friday, 8:00 AM–5:00 PM</p>
-        <p class="footer-office-location"><strong>Office (By Appointment Only):</strong><br />3010 Santa Fe Ct, Suite 208<br />Missoula, Montana</p>
-        <p class="provider-info">Provider Information: NPI 1528997962</p>
+        <p>Phone: <a href="tel:{{PHONE_TEL}}">{{PHONE_DISPLAY}}</a></p>
+        <p>Fax: {{FAX_DISPLAY}}</p>
+        <p>Email: <a href="mailto:{{EMAIL_HREF}}">{{EMAIL}}</a></p>
+        <p>Hours: {{BUSINESS_HOURS}}</p>
+        <p class="footer-office-location"><strong>Office ({{APPOINTMENT_LABEL}}):</strong><br />{{OFFICE_ADDRESS}}<br />{{OFFICE_CITY}}</p>
+        <p class="provider-info">Provider Information: NPI {{NPI}}</p>
       </div>
     </div>
     <div class="footer-bar">
-      <p>© 2026 Anchor Support Service LLC. All rights reserved.</p>
+      <p>&copy; 2026 {{COMPANY_NAME}}. All rights reserved.</p>
     </div>
   </footer>
 
