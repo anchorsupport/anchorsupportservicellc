@@ -10,7 +10,16 @@ from pypdf.generic import IndirectObject
 
 APPROVED = {
     "anchor-medicaid-verification-consent.pdf": (18, "ae453a0f12b91af4496513097f3794980d6e8fab4fdeaa93cb2de37c82342e39"),
+    "anchor-tss-referral-fillable.pdf": (82, "3832df3af9274a1295125f119c677f9a7bbd1f4ba58c1aedb727597eae439b51"),
     "montana-tss-referral.pdf": (82, "b14c60c0deb7ab3e6abff54911d281869f37016e0a88918a0bd6470186496cd8"),
+}
+
+
+CONTACT_DESIGNEE = {
+    "Designated Contact Name": "Anchor Support Service LLC",
+    "Designated Contact Phone": "(406) 219-7035",
+    "Designated Contact Email": "info@anchorsupportservice.com",
+    "Designated Contact Address": "3010 Santa Fe Ct, Suite 208\nMissoula, MT",
 }
 
 
@@ -31,10 +40,21 @@ def verify_forms(root: Path) -> dict:
                 assert obj.get("/S") not in ("/SubmitForm", "/ImportData", "/Launch", "/JavaScript", "/GoToR")
         fields = reader.get_fields() or {}
         assert len(fields) == expected_count
-        assert all(str(field.get(key, "")).strip() in ("", "/Off") for field in fields.values() for key in ("/V", "/DV")), f"Nonblank template: {name}"
+        allowed = CONTACT_DESIGNEE if name == "anchor-tss-referral-fillable.pdf" else {}
+        for field_name, field in fields.items():
+            assert str(field.get("/DV", "")).strip() in ("", "/Off"), "Unexpected default"
+            value = str(field.get("/V", ""))
+            assert value == allowed[field_name] if field_name in allowed else value.strip() in ("", "/Off"), f"Unexpected field value: {field_name}"
+
         widgets = [a.get_object() for page in reader.pages for a in page.get("/Annots", []) if a.get_object().get("/Subtype") == "/Widget"]
         assert all(not int(widget.get("/F", 0)) & (2 | 32) for widget in widgets), "Hidden widget"
-        assert all(str(widget.get("/V", "")).strip() in ("", "/Off") and str(widget.get("/AS", "/Off")) == "/Off" for widget in widgets)
+        for widget in widgets:
+            assert int(widget.get("/F", 0)) & 4, "Widget must print"
+            field_name = str(widget.get("/T", ""))
+            value = str(widget.get("/V", ""))
+            assert value == allowed[field_name] if field_name in allowed else value.strip() in ("", "/Off")
+            assert str(widget.get("/AS", "/Off")) == "/Off", "A permission or eligibility choice is selected"
+
         values = {}
         for field_name, field in fields.items():
             if field.get("/FT") == "/Tx":
@@ -51,12 +71,12 @@ def verify_forms(root: Path) -> dict:
             writer.write(target)
             saved = PdfReader(target).get_fields()
             assert all(str(saved[key].get("/V")) == str(value) for key, value in values.items()), "Saved values did not persist"
-        if name.startswith("montana"):
+        if name != "anchor-medicaid-verification-consent.pdf":
             assert all("Updated 9/21/2026" in page.extract_text() for page in reader.pages)
             assert sum(field.get("/FT") == "/Sig" for field in fields.values()) == 5
             assert fields["Referring Individual Name"]["/FT"] == "/Tx"
             assert fields["Referring Agency Name"]["/FT"] == "/Tx"
-        results[name] = {"pages": len(reader.pages), "fields": len(fields), "widgets": len(widgets), "saved_fields_verified": len(values), "blank_template": True, "sha256": expected_hash}
+        results[name] = {"pages": len(reader.pages), "fields": len(fields), "widgets": len(widgets), "saved_fields_verified": len(values), "client_fields_blank": True, "prefilled_contact_fields": len(allowed), "sha256": expected_hash}
     return results
 
 

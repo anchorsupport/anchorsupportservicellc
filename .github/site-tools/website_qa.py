@@ -345,7 +345,7 @@ def main():
             steps.nth(1).locator("summary").click()
             step2_expands = steps.nth(1).evaluate("el => el.open")
             downloads_ok = True
-            for name in forms_results:
+            for name in ("anchor-medicaid-verification-consent.pdf", "anchor-tss-referral-fillable.pdf"):
                 link = page.locator(f'a[href="/forms/{name}"][download]')
                 response = page.request.get(base + f"/forms/{name}")
                 downloads_ok = downloads_ok and link.is_visible() and response.status == 200 and response.body().startswith(b"%PDF")
@@ -356,7 +356,7 @@ def main():
             mail_parts = urlparse(mail)
             mail_query = parse_qs(mail_parts.query)
             generic_mail_ok = mail_parts.path == "info@anchorsupportservice.com" and mail_query == {"subject": ["Secure submission instructions"], "body": ["Hello Anchor, please provide approved secure submission instructions for referral forms. Thank you."]}
-            secure_intake_ok = secure_meta == "noindex, nofollow" and all(s in secure_text + " " + steps_text for s in ["Step 1", "Medicaid Eligibility Verification Consent", "Step 2", "Official Montana TSS Referral Form", "Step 3", "only after Medicaid eligibility has been reviewed", "does not guarantee eligibility, Medicaid authorization, housing assistance", "Do not send confidential documents through ordinary, unsecured email.", "not an ongoing rental assistance program", "September 21, 2026", "Mountain Pacific"]) and downloads_ok and generic_mail_ok and no_published_jotform_link and step1_open and step2_expands and step2_collapses and page.locator("iframe, form").count() == 0 and page.locator('a[href="tel:4062197035"]').count() >= 1
+            secure_intake_ok = secure_meta == "noindex, nofollow" and all(s in secure_text + " " + steps_text for s in ["Step 1", "Medicaid Eligibility Verification Consent", "Step 2", "Anchor-prefilled Montana TSS Referral", "member must expressly choose any correspondence permissions", "Step 3", "only after Medicaid eligibility has been reviewed", "does not guarantee eligibility, Medicaid authorization, housing assistance", "Do not send confidential documents through ordinary, unsecured email.", "not an ongoing rental assistance program", "September 21, 2026", "Mountain Pacific"]) and downloads_ok and generic_mail_ok and no_published_jotform_link and step1_open and step2_expands and step2_collapses and page.locator("iframe, form").count() == 0 and page.locator('a[href="tel:4062197035"]').count() >= 1
             stale_pause_copy = re.compile(r"paused from accepting new clients|new client pause|intake (?:is )?paused|paperwork (?:is )?paused", re.I)
             public_html = [root / "index.html", root / "careers" / "index.html", root / "secure-paperwork.html"]
             no_stale_intake_pause = all(not stale_pause_copy.search(file.read_text(encoding="utf-8")) for file in public_html)

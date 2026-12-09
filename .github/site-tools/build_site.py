@@ -27,6 +27,7 @@ PUBLIC_FILES = (
     "secure-paperwork.html",
     "forms/anchor-medicaid-verification-consent.pdf",
     "forms/montana-tss-referral.pdf",
+    "forms/anchor-tss-referral-fillable.pdf",
     "careers/index.html",
     "partners/index.html",
     "community-board/index.html",
