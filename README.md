@@ -10,9 +10,9 @@ This repository contains the public static website for Anchor Support Service LL
 - Community Needs Board: `/community-board/` (noindex and empty until owner-approved requests are enabled)
 - Privacy Policy (canonical): `/policy.html`
 - Legacy Privacy Policy URL: `/privacy-policy.html` redirects to `/policy.html`
-- Secure paperwork status: `/secure-paperwork.html`
+- Referrals & Forms: `/secure-paperwork.html`
 
-The Careers page currently announces that Anchor is not hiring or accepting new employment applications. The previous applicant job-description PDF and its generator remain in the repository but are excluded from the published site while applications are closed. New-client inquiries are open; secure online Jotform signing remains unavailable.
+The Careers page currently announces that Anchor is not hiring or accepting new employment applications. The previous applicant job-description PDF and its generator remain in the repository but are excluded from the published site while applications are closed. New-client inquiries are open. Referrals & Forms provides verified blank fillable PDF downloads and a general email request for approved secure submission instructions. Public Jotform dependencies are removed; completed forms must not be returned by ordinary email. See `docs/PUBLIC_FORMS.md`.
 
 Housing Insights is generated from `housing-insights/housing-insights-data.json` and `housing-insights/page-template.html` by `.github/site-tools/build_housing_insights.py`. Update its `lastUpdated` value only after editorial review. Its source list is curated, not an automatic feed.
 

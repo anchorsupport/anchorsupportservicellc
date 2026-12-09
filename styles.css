@@ -1549,26 +1549,7 @@ textarea {
   padding: 1rem 1.25rem 1.25rem;
 }
 
-.jotform-embed-wrapper {
-  width: 100%;
-  max-width: none;
-  margin: 1.25rem auto 0;
-  background: var(--white);
-  border: 1px solid rgba(0, 51, 95, 0.12);
-  border-radius: 18px;
-  box-shadow: 0 20px 54px rgba(0, 40, 70, 0.12);
-  overflow: visible;
-}
 
-.secure-paperwork-frame,
-.jotform-embed-wrapper iframe {
-  display: block;
-  width: 100%;
-  min-height: 1350px;
-  height: 1350px;
-  border: 0;
-  background: var(--white);
-}
 
 @media (max-width: 760px) {
   .secure-paperwork-page .container-wide {
@@ -1605,24 +1586,9 @@ textarea {
     align-self: center;
   }
 
-  .jotform-embed-wrapper {
-    margin-top: 1rem;
-    border-radius: 12px;
-    box-shadow: 0 12px 28px rgba(0, 40, 70, 0.10);
+
   }
 
-  .secure-paperwork-frame,
-  .jotform-embed-wrapper iframe {
-    min-height: 1500px;
-    height: 1500px;
-  }
-}
-
-@media (max-width: 600px) {
-  .jotform-embed-wrapper {
-    border-radius: 10px;
-  }
-}
 
 .policy-hero {
   background: linear-gradient(135deg, #022342 0%, #07365d 58%, #0c4f61 100%);

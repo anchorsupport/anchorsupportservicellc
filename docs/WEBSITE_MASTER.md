@@ -15,7 +15,7 @@ The `main` branch of `anchorsupport/anchorsupportservicellc` is the source of tr
 | Reusable staff profile cards | `#team` in `index.html` and `render_staff_profiles()` in `.github/site-tools/build_site.py`; approved profiles only, no unapproved staff content is published |
 | Curated housing data, community progress, and public reporting | `housing-insights/housing-insights-data.json`, `housing-insights/page-template.html`, generated as `housing-insights/index.html` by `.github/site-tools/build_housing_insights.py` |
 | Privacy policy and its compatibility route | `policy.html`, `privacy-policy.html` |
-| Telephone inquiry and two-step paperwork instructions | `secure-paperwork.html` |
+| Referrals & Forms, blank PDF downloads, secure-return instructions | `secure-paperwork.html`, `forms/anchor-medicaid-verification-consent.pdf`, `forms/montana-tss-referral.pdf`; verification record: `docs/PUBLIC_FORMS.md` |
 | WaiverTrack public landing route | `waivertrack/index.html`; do not change the protected application/authentication from this public-site master |
 | Public routes and search indexing | `sitemap.xml`, `robots.txt`, `404.html`, `CNAME` |
 | Public file allowlist and publishing protections | `.github/site-tools/build_site.py`, `.github/workflows/static.yml`, `_config.yml` |
@@ -37,9 +37,9 @@ Edit `housing-insights/housing-insights-data.json` to add, revise, or remove a s
 
 - Anchor is not currently hiring and is not accepting new employment applications. `careers/index.html` contains the approved announcement. Do not publish an active vacancy, application link, or old job-description PDF while this status remains in effect.
 - The Partners page explains landlord/property-manager coordination, housing stability, confidentiality, scope limitations, and future partnership resources.
-- New-client inquiries are open. The General Interest Questionnaire is for general inquiries only and must not solicit sensitive health or Medicaid information. Telephone intake remains available through the listed business phone. The current secure-paperwork route still states online forms are unavailable.
+- New-client inquiries are open. The General Interest Questionnaire is for general inquiries only and must not solicit sensitive health or Medicaid information. Telephone intake remains available through the listed business phone. The Referrals & Forms route offers verified blank PDF downloads and directs people to contact Anchor for secure submission instructions.
 - The Community Needs Board has no active requests, is disabled in the config, and is excluded from search indexing until approved content is ready. See `docs/COMMUNITY_BOARD_OPERATIONS.md` before any future listing.
-- The original workflow is Step 1 Medicaid Eligibility Consent, then Medicaid review, then Step 2 TSS referral/PA paperwork when Anchor directs the applicant to proceed. The current public `secure-paperwork.html` page states that online paperwork is not yet available. Do not activate historical or applicant-specific Jotform invite links until reusable blank signing sessions, applicant isolation, routing, notifications, and HIPAA/BAA coverage have been verified by the administrator and approved by the owner.
+- The original workflow is Step 1 Medicaid Eligibility Consent, then Medicaid review, then Step 2 TSS referral/PA paperwork when Anchor directs the applicant to proceed. The public `secure-paperwork.html` route provides downloadable blank PDFs followed by Step 3, a request for secure submission instructions. Public Jotform dependencies are removed. Do not advertise ordinary email attachments or direct secure email/fax submission until the owner confirms security configuration and the approved workflow. Existing historical signed documents and submissions remain untouched.
 
 ## Build, test and publish
 
@@ -53,7 +53,7 @@ python .github/site-tools/build_site.py
 python .github/site-tools/website_qa.py --root dist/public-site
 ```
 
-The QA suite checks 11 viewport widths from 320 through 1920 px; route/asset/link integrity; intake and questionnaire pathways; the no-openings Careers status and absence of active application links; date-filtered holiday dates and early closures; Partners; the empty/private Community Board state; mobile menu and Privacy Policy access; console and page errors; accessibility basics; and inactive Jotform safeguards.
+The QA suite checks 11 viewport widths from 320 through 1920 px; route/asset/link integrity; intake and questionnaire pathways; the no-openings Careers status and absence of active application links; date-filtered holiday dates and early closures; Partners; the empty/private Community Board state; mobile menu and Privacy Policy access; console and page errors; accessibility basics; and verified blank PDFs, saved fictional field values, download links, secure instructions, and absence of public Jotform dependencies.
 
 ## Release archive and rollback
 

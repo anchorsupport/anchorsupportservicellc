@@ -11,6 +11,7 @@ import re
 from zoneinfo import ZoneInfo
 
 from playwright.sync_api import sync_playwright
+from forms_qa import verify_forms
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 PAGES = ["/", "/careers/", "/partners/", "/housing-insights/", "/community-board/", "/policy.html", "/secure-paperwork.html", "/waivertrack/", "/404.html"]
@@ -54,6 +55,7 @@ def main():
     root = args.root.resolve()
     if not (root / "index.html").is_file():
         parser.error(f"--root must contain index.html: {root}")
+    forms_results = verify_forms(root)
     config_path = Path(__file__).resolve().parent / "public_site_config.json"
     site_config = json.loads(config_path.read_text(encoding="utf-8"))
     server = ThreadingHTTPServer(("127.0.0.1", 0), lambda *server_args, **kwargs: QuietHandler(*server_args, directory=str(root), **kwargs))
@@ -117,7 +119,7 @@ def main():
                           if (style.borderTopStyle !== 'none' && value < 3) contrastIssues.push({selector, issue:'card_boundary_contrast', border:style.borderTopColor, background:bg, ratio:+value.toFixed(2), required:3});
                         }
                       }
-                      return {inner:innerWidth, doc:document.documentElement.scrollWidth, body:document.body.scrollWidth, title:document.title, h1:[...document.querySelectorAll('h1')].map(x=>x.innerText), brandNameVisible, contrastIssues, broken:[...document.images].filter(x=>!x.complete || !x.naturalWidth).map(x=>x.currentSrc), duplicateIds:[...document.querySelectorAll('[id]')].map(x=>x.id).filter((x,i,a)=>a.indexOf(x)!==i), unnamed:[...document.querySelectorAll('a,button')].filter(x=>!(x.innerText||x.getAttribute('aria-label')||x.getAttribute('title'))).map(x=>x.outerHTML.slice(0,120)), overflowing};
+                      return {inner:innerWidth, doc:document.documentElement.scrollWidth, body:document.body.scrollWidth, title:document.title, h1:[...document.querySelectorAll('h1')].map(x=>x.innerText), brandNameVisible, contrastIssues, broken:[...document.images].filter(x=>!x.complete || !x.naturalWidth).map(x=>x.currentSrc), duplicateIds:[...document.querySelectorAll('[id]')].map(x=>x.id).filter((x,i,a)=>a.indexOf(x)!==i), unnamed:[...document.querySelectorAll('a,button')].filter(x=>!(x.textContent.trim()||x.getAttribute('aria-label')||x.getAttribute('title'))).map(x=>x.outerHTML.slice(0,120)), overflowing};
                     }""")
                     results["pages"].append({"path": path, "width": width, "status": response.status, "title": state["title"]})
                     if state["doc"] > state["inner"] + 1 or state["body"] > state["inner"] + 1:
@@ -317,7 +319,7 @@ def main():
                 expected_contact = ["(406) 219-7035", "(406) 540-7982", "info@anchorsupportservice.com", "accepting new-client inquiries", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available", "PO Box 17021", "3150 Great Northern Loop", "General Interest Questionnaire", "not a secure Medicaid enrollment form", "Do not submit sensitive medical, Medicaid, or identifying information"]
                 if upcoming:
                     expected_contact.append("Upcoming Holiday Office Closures")
-                contact_ok = all(s in contact_text for s in expected_contact) and all(s.casefold() in office_text.casefold() for s in ["Office Location Update", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available"]) and questionnaire.count() == 1 and questionnaire.get_attribute("target") == "_blank" and "noopener" in (questionnaire.get_attribute("rel") or "") and page.locator('#contact a[href="tel:4062197035"]').count() >= 1 and page.locator('#contact a[href="secure-paperwork.html"]').inner_text() == "View Intake Steps" and page.locator('#contact a[href^="https://www.google.com/maps/search/"]').count() == 1 and page.locator('.office-update-card a[href^="https://www.google.com/maps/search/"]').count() == 1 and office_maps_use_suite_208 and holiday_ok
+                contact_ok = all(s in contact_text for s in expected_contact) and all(s.casefold() in office_text.casefold() for s in ["Office Location Update", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available"]) and questionnaire.count() == 1 and questionnaire.get_attribute("target") == "_blank" and "noopener" in (questionnaire.get_attribute("rel") or "") and page.locator('#contact a[href="tel:4062197035"]').count() >= 1 and page.locator('#contact a[href="secure-paperwork.html"]').inner_text() == "Referrals & Forms" and page.locator('#contact a[href^="https://www.google.com/maps/search/"]').count() == 1 and page.locator('.office-update-card a[href^="https://www.google.com/maps/search/"]').count() == 1 and office_maps_use_suite_208 and holiday_ok
                 page.goto(base + "/policy.html", wait_until="networkidle")
                 overflow_after_zoom = []
                 for zoom_width in [int(width/1.25), int(width/2)] if width <= 430 else []:
@@ -337,23 +339,30 @@ def main():
             steps_text = page.locator(".paperwork-step").evaluate_all("els => els.map(el => el.textContent)")
             steps_text = " ".join(steps_text).strip()
             secure_html = (root / "secure-paperwork.html").read_text(encoding="utf-8").casefold()
-            secure_online_unavailable = "online paperwork is not yet available" in secure_text.casefold()
-            no_published_jotform_link = "jotform.com" not in secure_html and "/invite/" not in secure_html
+            no_published_jotform_link = all("jotform" not in f.read_text(encoding="utf-8").casefold() and "/invite/" not in f.read_text(encoding="utf-8") for f in root.rglob("*") if f.suffix in {".html", ".js", ".css"})
             steps = page.locator(".paperwork-step")
             step1_open = steps.count() == 2 and steps.nth(0).evaluate("el => el.open")
-            step2_summary = steps.nth(1).locator("summary") if steps.count() == 2 else None
-            if step2_summary:
-                step2_summary.click()
-                step2_expands = steps.nth(1).evaluate("el => el.open")
-                step2_summary.click()
-                step2_collapses = not steps.nth(1).evaluate("el => el.open")
-            else:
-                step2_expands = step2_collapses = False
-            secure_intake_ok = secure_meta == "noindex, nofollow" and all(s in secure_text + " " + steps_text for s in ["Step 1", "Medicaid Eligibility Consent", "Step 2", "TSS Prior Authorization Paperwork", "only after Medicaid eligibility has been reviewed", "does not guarantee eligibility, Medicaid authorization, housing assistance"]) and secure_online_unavailable and no_published_jotform_link and steps.count() == 2 and step1_open and step2_expands and step2_collapses and page.locator("iframe").count() == 0 and page.locator("form").count() == 0 and page.locator('a[href="tel:4062197035"]').count() >= 1 and page.locator('a[href^="https://www.jotform.com/"]').count() == 0
+            steps.nth(1).locator("summary").click()
+            step2_expands = steps.nth(1).evaluate("el => el.open")
+            downloads_ok = True
+            for name in forms_results:
+                link = page.locator(f'a[href="/forms/{name}"][download]')
+                response = page.request.get(base + f"/forms/{name}")
+                downloads_ok = downloads_ok and link.is_visible() and response.status == 200 and response.body().startswith(b"%PDF")
+            steps.nth(1).locator("summary").click()
+            step2_collapses = not steps.nth(1).evaluate("el => el.open")
+            from urllib.parse import parse_qs
+            mail = page.get_by_role("link", name="Request Secure Submission Instructions").get_attribute("href")
+            mail_parts = urlparse(mail)
+            mail_query = parse_qs(mail_parts.query)
+            generic_mail_ok = mail_parts.path == "info@anchorsupportservice.com" and mail_query == {"subject": ["Secure submission instructions"], "body": ["Hello Anchor, please provide approved secure submission instructions for referral forms. Thank you."]}
+            secure_intake_ok = secure_meta == "noindex, nofollow" and all(s in secure_text + " " + steps_text for s in ["Step 1", "Medicaid Eligibility Verification Consent", "Step 2", "Official Montana TSS Referral Form", "Step 3", "only after Medicaid eligibility has been reviewed", "does not guarantee eligibility, Medicaid authorization, housing assistance", "Do not send confidential documents through ordinary, unsecured email.", "not an ongoing rental assistance program", "September 21, 2026", "Mountain Pacific"]) and downloads_ok and generic_mail_ok and no_published_jotform_link and step1_open and step2_expands and step2_collapses and page.locator("iframe, form").count() == 0 and page.locator('a[href="tel:4062197035"]').count() >= 1
             stale_pause_copy = re.compile(r"paused from accepting new clients|new client pause|intake (?:is )?paused|paperwork (?:is )?paused", re.I)
             public_html = [root / "index.html", root / "careers" / "index.html", root / "secure-paperwork.html"]
             no_stale_intake_pause = all(not stale_pause_copy.search(file.read_text(encoding="utf-8")) for file in public_html)
-            results["journeys"]["new_client_intake"] = {"homepage_notice": intake_notice_ok, "secure_steps_and_online_forms_unavailable": secure_intake_ok, "step1_open": step1_open, "step2_expandable_and_collapsible": step2_expands and step2_collapses, "no_jotform_or_invitation_links_published": no_published_jotform_link, "secure_route_noindex_nofollow": secure_meta == "noindex, nofollow", "no_stale_pause_copy": no_stale_intake_pause}
+            results["journeys"]["new_client_intake"] = {"homepage_notice": intake_notice_ok, "downloadable_forms_and_secure_instructions": secure_intake_ok, "step1_open": step1_open, "step2_expandable_and_collapsible": step2_expands and step2_collapses, "no_jotform_or_invitation_links_published": no_published_jotform_link, "secure_route_noindex_nofollow": secure_meta == "noindex, nofollow", "no_stale_pause_copy": no_stale_intake_pause}
+
+            results["journeys"]["public_forms"] = forms_results
 
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(base + "/", wait_until="networkidle")
@@ -475,7 +484,7 @@ def main():
     failed = failed or not all(value is True for key, value in housing_insights.items() if isinstance(value, bool))
     failed = failed or not results["journeys"].get("founder_photo_mobile", {}).get("loaded", False)
     intake = results["journeys"].get("new_client_intake", {})
-    failed = failed or not all(intake.get(key) for key in ("homepage_notice", "secure_steps_and_online_forms_unavailable", "no_jotform_or_invitation_links_published", "secure_route_noindex_nofollow", "no_stale_pause_copy"))
+    failed = failed or not all(intake.get(key) for key in ("homepage_notice", "downloadable_forms_and_secure_instructions", "no_jotform_or_invitation_links_published", "secure_route_noindex_nofollow", "no_stale_pause_copy"))
     partners = results["journeys"].get("partners_page", {})
     failed = failed or not all(partners.get(key) for key in ("homepage_callout", "content_scope_and_limitations", "verified_contact_links_no_form"))
 
