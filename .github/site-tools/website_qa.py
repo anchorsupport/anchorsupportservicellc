@@ -1,17 +1,20 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date, datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from urllib.parse import urldefrag, urljoin, urlparse
 import json
 import re
+from zoneinfo import ZoneInfo
 
 from playwright.sync_api import sync_playwright
+from forms_qa import verify_forms
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
-PAGES = ["/", "/careers/", "/partners/", "/housing-insights/", "/policy.html", "/secure-paperwork.html", "/waivertrack/", "/404.html"]
+PAGES = ["/", "/careers/", "/partners/", "/housing-insights/", "/community-board/", "/policy.html", "/secure-paperwork.html", "/waivertrack/", "/404.html"]
 VIEWPORTS = [320, 360, 375, 390, 430, 768, 900, 1024, 1366, 1440, 1920]
 EXTERNAL_EXPECTED = {
     "https://www.dphhs.mt.gov/medicaidchanges/",
@@ -34,6 +37,10 @@ EXTERNAL_EXPECTED = {
     "https://montanafreepress.org/2026/07/17/survey-ids-top-barriers-for-missoula-renters/",
     "https://dphhs.mt.gov/HeartInitiative/TenancySupportServices",
     "https://dphhs.mt.gov/assets/BHDD/HeartWaiver/605_TSS-TSS_eff.1.1.25.pdf",
+    "https://dphhs.mt.gov/assets/BHDD/HeartWaiver/603_TSS-Eligibility_and_Enrollment_eff.1.1.25.pdf",
+    "https://dphhs.mt.gov/assets/BHDD/HeartWaiver/606_TSS-application_fee_and_security_deposit_assistance_eff.1.1.25.pdf",
+    "https://dphhs.mt.gov/bhdd/mentalhealthservices/Goal189",
+    "https://dphhs.mt.gov/assets/BHDD/SubstanceAbuse/305NMGoal189.pdf",
 }
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -48,6 +55,9 @@ def main():
     root = args.root.resolve()
     if not (root / "index.html").is_file():
         parser.error(f"--root must contain index.html: {root}")
+    forms_results = verify_forms(root)
+    config_path = Path(__file__).resolve().parent / "public_site_config.json"
+    site_config = json.loads(config_path.read_text(encoding="utf-8"))
     server = ThreadingHTTPServer(("127.0.0.1", 0), lambda *server_args, **kwargs: QuietHandler(*server_args, directory=str(root), **kwargs))
     Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}"
@@ -96,7 +106,20 @@ def main():
                           for (const el of document.querySelectorAll(selector)) { const s=getComputedStyle(el), bg=backgroundOf(el.parentElement), value=contrast(s.borderTopColor,bg); if (s.borderTopStyle !== 'none' && value < 3) contrastIssues.push({selector, issue:'card_boundary_contrast', border:s.borderTopColor, background:bg, ratio:+value.toFixed(2), required:3}); }
                         }
                       }
-                      return {inner:innerWidth, doc:document.documentElement.scrollWidth, body:document.body.scrollWidth, title:document.title, h1:[...document.querySelectorAll('h1')].map(x=>x.innerText), brandNameVisible, contrastIssues, broken:[...document.images].filter(x=>!x.complete || !x.naturalWidth).map(x=>x.currentSrc), duplicateIds:[...document.querySelectorAll('[id]')].map(x=>x.id).filter((x,i,a)=>a.indexOf(x)!==i), unnamed:[...document.querySelectorAll('a,button')].filter(x=>!(x.innerText||x.getAttribute('aria-label')||x.getAttribute('title'))).map(x=>x.outerHTML.slice(0,120)), overflowing};
+                      const serviceContrastTargets = ['.service-card h3','.service-card p','.service-program-card h3','.service-program-card p','.staff-profile-card h3','.staff-profile-card p','.community-board-safety','.community-board-card h2','.community-board-card p','.community-board-empty h2','.community-board-empty p'];
+                      for (const selector of serviceContrastTargets) {
+                        for (const el of document.querySelectorAll(selector)) {
+                          const fg=getComputedStyle(el).color, bg=backgroundOf(el), value=contrast(fg,bg);
+                          if (value < 4.5) contrastIssues.push({selector, text:el.innerText.trim().slice(0,80), foreground:fg, background:bg, ratio:+value.toFixed(2), required:4.5});
+                        }
+                      }
+                      for (const selector of ['.service-card','.service-program-card','.community-board-safety','.community-board-card','.community-board-empty']) {
+                        for (const el of document.querySelectorAll(selector)) {
+                          const style=getComputedStyle(el), bg=backgroundOf(el.parentElement), value=contrast(style.borderTopColor,bg);
+                          if (style.borderTopStyle !== 'none' && value < 3) contrastIssues.push({selector, issue:'card_boundary_contrast', border:style.borderTopColor, background:bg, ratio:+value.toFixed(2), required:3});
+                        }
+                      }
+                      return {inner:innerWidth, doc:document.documentElement.scrollWidth, body:document.body.scrollWidth, title:document.title, h1:[...document.querySelectorAll('h1')].map(x=>x.innerText), brandNameVisible, contrastIssues, broken:[...document.images].filter(x=>!x.complete || !x.naturalWidth).map(x=>x.currentSrc), duplicateIds:[...document.querySelectorAll('[id]')].map(x=>x.id).filter((x,i,a)=>a.indexOf(x)!==i), unnamed:[...document.querySelectorAll('a,button')].filter(x=>!(x.textContent.trim()||x.getAttribute('aria-label')||x.getAttribute('title'))).map(x=>x.outerHTML.slice(0,120)), overflowing};
                     }""")
                     results["pages"].append({"path": path, "width": width, "status": response.status, "title": state["title"]})
                     if state["doc"] > state["inner"] + 1 or state["body"] > state["inner"] + 1:
@@ -155,6 +178,8 @@ def main():
                                 results["accessibility"].append({"path": path, "width": width, "issue": "privacy_missing_from_mobile_menu"})
                             if not page.locator('.site-nav a[href="/housing-insights/"]').is_visible():
                                 results["accessibility"].append({"path": path, "width": width, "issue": "housing_insights_missing_from_mobile_menu"})
+                            if not page.locator('.site-nav a[href="/community-board/"]').is_visible():
+                                results["accessibility"].append({"path": path, "width": width, "issue": "community_board_missing_from_mobile_menu"})
                             toggle.click()
                             if toggle.get_attribute("aria-expanded") != "false":
                                 results["accessibility"].append({"path": path, "width": width, "issue": "mobile_menu_did_not_close"})
@@ -165,6 +190,8 @@ def main():
                             results["accessibility"].append({"path": path, "width": width, "issue": "partners_missing_from_desktop_nav"})
                         if not page.locator('.site-nav a[href="/housing-insights/"]').is_visible():
                             results["accessibility"].append({"path": path, "width": width, "issue": "housing_insights_missing_from_desktop_nav"})
+                        if not page.locator('.site-nav a[href="/community-board/"]').is_visible():
+                            results["accessibility"].append({"path": path, "width": width, "issue": "community_board_missing_from_desktop_nav"})
                         if page.locator(".nav-toggle").is_visible():
                             results["accessibility"].append({"path": path, "width": width, "issue": "desktop_menu_toggle_visible"})
 
@@ -268,10 +295,31 @@ def main():
                 office_maps_use_suite_208 = len(map_queries) == 2 and all("Suite 208" in query and "228" not in query for query in map_queries)
                 questionnaire = page.locator('#contact a[href="https://docs.google.com/forms/d/e/1FAIpQLSeae9eGYlUxB4MeFz2V6wtrWI_awH7uM_E0AykRIPcDMjRBGQ/viewform"]')
                 holiday_card = page.locator("#holiday-office-closures")
-                holiday_text = holiday_card.inner_text()
-                expected_holidays = ["Thanksgiving Day: Thursday, November 26, 2026", "Christmas Day: Friday, December 25, 2026", "New Year\u2019s Day: Friday, January 1, 2027"]
-                holiday_ok = holiday_card.get_by_role("heading", name="Upcoming Holiday Office Closures").count() == 1 and all(day in holiday_text for day in expected_holidays) and "Monday through Friday, 8:00 AM\u20135:00 PM, by appointment only." in holiday_text and "Messages received during these closures will be reviewed when regular business operations resume." in holiday_text and all(holiday_card.locator(f'time[datetime="{day}"]').count() == 1 for day in ["2026-11-26", "2026-12-25", "2027-01-01"]) and not any(forbidden in holiday_text for forbidden in ["November 27", "December 24", "December 31", "24/7", "emergency support"])
-                contact_ok = all(s in contact_text for s in ["(406) 219-7035", "(406) 540-7982", "info@anchorsupportservice.com", "accepting new-client inquiries", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available", "PO Box 17021", "3150 Great Northern Loop", "General Interest Questionnaire", "not a secure Medicaid enrollment form", "Do not submit sensitive medical, Medicaid, or identifying information", "Upcoming Holiday Office Closures"]) and all(s.casefold() in office_text.casefold() for s in ["Office Location Update", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available"]) and questionnaire.count() == 1 and questionnaire.get_attribute("target") == "_blank" and "noopener" in (questionnaire.get_attribute("rel") or "") and page.locator('#contact a[href="tel:4062197035"]').count() >= 1 and page.locator('#contact a[href="secure-paperwork.html"]').inner_text() == "View Intake Steps" and page.locator('#contact a[href^="https://www.google.com/maps/search/"]').count() == 1 and page.locator('.office-update-card a[href^="https://www.google.com/maps/search/"]').count() == 1 and office_maps_use_suite_208 and holiday_ok
+                holiday_text = holiday_card.inner_text() if holiday_card.count() else ""
+                today = datetime.now(ZoneInfo("America/Denver")).date()
+                upcoming = [(item, date.fromisoformat(item["date"])) for item in site_config["holidays"] if date.fromisoformat(item["date"]) >= today]
+                listed_items = holiday_card.locator(".holiday-closure-dates li").all_inner_texts() if holiday_card.count() else []
+                holiday_rows_ok = len(listed_items) == len(upcoming)
+                for index, (item, day) in enumerate(upcoming):
+                    row = listed_items[index] if index < len(listed_items) else ""
+                    date_label = f"{day.strftime('%A, %B')} {day.day}, {day.year}"
+                    expected_marker = "office closes at " + item["time"] if item["kind"] == "early_close" else "office closed"
+                    holiday_rows_ok = holiday_rows_ok and item["name"] in row and date_label in row and expected_marker in row
+                    holiday_rows_ok = holiday_rows_ok and holiday_card.locator(f'time[datetime="{day.isoformat()}"]').count() == 1
+                holiday_ok = (
+                    (holiday_card.count() == 1) == bool(upcoming)
+                    and holiday_rows_ok
+                    and (not upcoming or holiday_card.get_by_role("heading", name="Upcoming Holiday Office Closures").count() == 1)
+                    and (not upcoming or "Regular business hours are Monday through Friday, 8:00 AM–5:00 PM, by appointment only." in holiday_text)
+                    and (not upcoming or "Messages received during these closures will be reviewed when regular business operations resume." in holiday_text)
+                    and not any(forbidden in holiday_text for forbidden in ["Thanksgiving Day", "November 27", "24/7", "emergency support"])
+                    and ("Christmas Eve" not in holiday_text or "office closes at 1:00 PM" in holiday_text)
+                    and ("New Year's Eve" not in holiday_text or "office closes at 1:00 PM" in holiday_text)
+                )
+                expected_contact = ["(406) 219-7035", "(406) 540-7982", "info@anchorsupportservice.com", "accepting new-client inquiries", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available", "PO Box 17021", "3150 Great Northern Loop", "General Interest Questionnaire", "not a secure Medicaid enrollment form", "Do not submit sensitive medical, Medicaid, or identifying information"]
+                if upcoming:
+                    expected_contact.append("Upcoming Holiday Office Closures")
+                contact_ok = all(s in contact_text for s in expected_contact) and all(s.casefold() in office_text.casefold() for s in ["Office Location Update", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available"]) and questionnaire.count() == 1 and questionnaire.get_attribute("target") == "_blank" and "noopener" in (questionnaire.get_attribute("rel") or "") and page.locator('#contact a[href="tel:4062197035"]').count() >= 1 and page.locator('#contact a[href="secure-paperwork.html"]').inner_text() == "Referrals & Forms" and page.locator('#contact a[href^="https://www.google.com/maps/search/"]').count() == 1 and page.locator('.office-update-card a[href^="https://www.google.com/maps/search/"]').count() == 1 and office_maps_use_suite_208 and holiday_ok
                 page.goto(base + "/policy.html", wait_until="networkidle")
                 overflow_after_zoom = []
                 for zoom_width in [int(width/1.25), int(width/2)] if width <= 430 else []:
@@ -291,23 +339,30 @@ def main():
             steps_text = page.locator(".paperwork-step").evaluate_all("els => els.map(el => el.textContent)")
             steps_text = " ".join(steps_text).strip()
             secure_html = (root / "secure-paperwork.html").read_text(encoding="utf-8").casefold()
-            secure_online_unavailable = "online paperwork is not yet available" in secure_text.casefold()
-            no_published_jotform_link = "jotform.com" not in secure_html and "/invite/" not in secure_html
+            no_published_jotform_link = all("jotform" not in f.read_text(encoding="utf-8").casefold() and "/invite/" not in f.read_text(encoding="utf-8") for f in root.rglob("*") if f.suffix in {".html", ".js", ".css"})
             steps = page.locator(".paperwork-step")
             step1_open = steps.count() == 2 and steps.nth(0).evaluate("el => el.open")
-            step2_summary = steps.nth(1).locator("summary") if steps.count() == 2 else None
-            if step2_summary:
-                step2_summary.click()
-                step2_expands = steps.nth(1).evaluate("el => el.open")
-                step2_summary.click()
-                step2_collapses = not steps.nth(1).evaluate("el => el.open")
-            else:
-                step2_expands = step2_collapses = False
-            secure_intake_ok = secure_meta == "noindex, nofollow" and all(s in secure_text + " " + steps_text for s in ["Step 1", "Medicaid Eligibility Consent", "Step 2", "TSS Prior Authorization Paperwork", "only after Medicaid eligibility has been reviewed", "does not guarantee eligibility, Medicaid authorization, housing assistance"]) and secure_online_unavailable and no_published_jotform_link and steps.count() == 2 and step1_open and step2_expands and step2_collapses and page.locator("iframe").count() == 0 and page.locator("form").count() == 0 and page.locator('a[href="tel:4062197035"]').count() >= 1 and page.locator('a[href^="https://www.jotform.com/"]').count() == 0
+            steps.nth(1).locator("summary").click()
+            step2_expands = steps.nth(1).evaluate("el => el.open")
+            downloads_ok = True
+            for name in ("anchor-medicaid-verification-consent.pdf", "anchor-tss-referral-fillable.pdf"):
+                link = page.locator(f'a[href="/forms/{name}"][download]')
+                response = page.request.get(base + f"/forms/{name}")
+                downloads_ok = downloads_ok and link.is_visible() and response.status == 200 and response.body().startswith(b"%PDF")
+            steps.nth(1).locator("summary").click()
+            step2_collapses = not steps.nth(1).evaluate("el => el.open")
+            from urllib.parse import parse_qs
+            mail = page.get_by_role("link", name="Request Secure Submission Instructions").get_attribute("href")
+            mail_parts = urlparse(mail)
+            mail_query = parse_qs(mail_parts.query)
+            generic_mail_ok = mail_parts.path == "info@anchorsupportservice.com" and mail_query == {"subject": ["Secure submission instructions"], "body": ["Hello Anchor, please provide approved secure submission instructions for referral forms. Thank you."]}
+            secure_intake_ok = secure_meta == "noindex, nofollow" and all(s in secure_text + " " + steps_text for s in ["Step 1", "Medicaid Eligibility Verification Consent", "Step 2", "Anchor-prefilled Montana TSS Referral", "member must expressly choose any correspondence permissions", "Step 3", "only after Medicaid eligibility has been reviewed", "does not guarantee eligibility, Medicaid authorization, housing assistance", "Do not send confidential documents through ordinary, unsecured email.", "not an ongoing rental assistance program", "September 21, 2026", "Mountain Pacific"]) and downloads_ok and generic_mail_ok and no_published_jotform_link and step1_open and step2_expands and step2_collapses and page.locator("iframe, form").count() == 0 and page.locator('a[href="tel:4062197035"]').count() >= 1
             stale_pause_copy = re.compile(r"paused from accepting new clients|new client pause|intake (?:is )?paused|paperwork (?:is )?paused", re.I)
             public_html = [root / "index.html", root / "careers" / "index.html", root / "secure-paperwork.html"]
             no_stale_intake_pause = all(not stale_pause_copy.search(file.read_text(encoding="utf-8")) for file in public_html)
-            results["journeys"]["new_client_intake"] = {"homepage_notice": intake_notice_ok, "secure_steps_and_online_forms_unavailable": secure_intake_ok, "step1_open": step1_open, "step2_expandable_and_collapsible": step2_expands and step2_collapses, "no_jotform_or_invitation_links_published": no_published_jotform_link, "secure_route_noindex_nofollow": secure_meta == "noindex, nofollow", "no_stale_pause_copy": no_stale_intake_pause}
+            results["journeys"]["new_client_intake"] = {"homepage_notice": intake_notice_ok, "downloadable_forms_and_secure_instructions": secure_intake_ok, "step1_open": step1_open, "step2_expandable_and_collapsible": step2_expands and step2_collapses, "no_jotform_or_invitation_links_published": no_published_jotform_link, "secure_route_noindex_nofollow": secure_meta == "noindex, nofollow", "no_stale_pause_copy": no_stale_intake_pause}
+
+            results["journeys"]["public_forms"] = forms_results
 
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(base + "/", wait_until="networkidle")
@@ -363,9 +418,24 @@ def main():
             home_partner_link = page.locator('.partner-callout a[href="/partners/"]').count() == 1
             page.goto(base + "/partners/", wait_until="networkidle")
             partner_text = page.locator("main").inner_text()
-            partner_content_ok = all(s in partner_text for s in ["Supporting Successful Tenancies and Strengthening Landlord Relationships", "Communication Support", "Eviction Risk Reduction", "Lease Education", "Housing Stability", "Community Coordination", "WHEN A TENANCY IS AT RISK", "Communication coaching", "Help organizing housing notices and paperwork", "Budgeting and housing-retention planning", "qualified legal assistance", "Anchor does not directly pay ongoing rent or rental arrears.", "does not guarantee rental payments or co-sign leases", "does not provide legal advice or legal representation", "not a landlord, property manager, or enforcement agency", "cannot guarantee tenant compliance or specific housing outcomes", "cannot guarantee financial assistance or housing placement", "Client-specific communication requires appropriate client authorization", "No landlord is required to waive lawful rental standards", "Additional Partnership Resources Coming Soon", "opportunities for collaboration", "Do not send confidential client information through a website form or ordinary email"])
+            partner_content_ok = all(s in partner_text for s in ["Supporting Successful Tenancies and Strengthening Landlord Relationships", "Communication Support", "Eviction Risk Reduction", "Lease Education", "Housing Stability", "Community Coordination", "WHEN A TENANCY IS AT RISK", "Communication coaching", "Help organizing housing notices and paperwork", "Budgeting and housing-retention planning", "qualified legal assistance", "Anchor does not directly pay ongoing rent or rental arrears.", "does not guarantee rental payments or co-sign leases", "does not provide legal advice or legal representation", "not a landlord, property manager, or enforcement agency", "cannot guarantee tenant compliance or specific housing outcomes", "cannot guarantee financial assistance or housing placement", "one-time application-fee and security-deposit assistance", "prior authorization, applicable limits", "Client-specific communication requires appropriate client authorization", "No landlord is required to waive lawful rental standards", "Additional Partnership Resources Coming Soon", "opportunities for collaboration", "Do not send confidential client information through a website form or ordinary email"])
             partner_contact_ok = page.locator('#partner-contact a[href="tel:4062197035"]').count() == 1 and page.locator('#partner-contact a[href="mailto:info@anchorsupportservice.com"]').count() == 1 and page.locator('#partner-contact form').count() == 0 and page.locator('meta[name="robots"]').get_attribute("content") == "index, follow"
             results["journeys"]["partners_page"] = {"homepage_callout": home_partner_link, "content_scope_and_limitations": partner_content_ok, "verified_contact_links_no_form": partner_contact_ok}
+
+            page.goto(base + "/", wait_until="networkidle")
+            service_text = page.locator("#services").inner_text()
+            service_links = page.locator("#services a[target='_blank']")
+            service_content_ok = all(term in service_text for term in ["Housing search and navigation", "Rental applications and documents", "Tenancy retention", "Landlord communication", "Housing budgeting and planning", "Community resource navigation", "Individualized housing stabilization", "Housing Application & Move-In Assistance", "application fees", "security deposits", "provider approval", "prior authorization", "Additional Housing Stabilization Resources", "Individualized Specialized Services Program (Goal 189)", "Eligibility and funding are determined", "not guaranteed"]) and "$" not in service_text and "Anchor does not represent itself as a Goal 189 administering provider" in service_text
+            service_sources_ok = service_links.count() == 5 and service_links.evaluate_all("els => els.every(a => a.rel.includes('noopener') && a.rel.includes('noreferrer'))")
+            no_placeholder_staff = page.locator("#staff-profiles").count() == 1 and page.locator("#staff-profiles").inner_text().strip() == "" and not any(name in page.locator("#team").inner_text() for name in ["Katie Mitchell", "Tonya Chaussee"])
+            results["journeys"]["service_descriptions"] = {"client_outcome_services_and_disclaimers": service_content_ok, "official_policy_sources": service_sources_ok, "no_unapproved_staff_profiles": no_placeholder_staff}
+
+            page.goto(base + "/community-board/", wait_until="networkidle")
+            board_text = page.locator("main").inner_text()
+            board_sitemap = page.request.get(base + "/sitemap.xml").text()
+            board_config_ok = site_config.get("community_board_enabled") is False and site_config.get("community_board_listings") == []
+            board_ok = page.get_by_role("heading", name="Community Needs Board").count() == 1 and page.get_by_role("heading", name="No current requests").count() == 1 and page.locator(".community-board-card").count() == 0 and page.locator("form").count() == 0 and page.locator('meta[name="robots"]').get_attribute("content") == "noindex, follow" and "staff review" in board_text.casefold() and "not guaranteed" in board_text.casefold() and "contributors do not contact clients directly" in board_text.casefold() and "personal, health, or identifying information" in board_text.casefold() and "fundraising" in board_text.casefold() and "community-board" not in board_sitemap.casefold() and board_config_ok
+            results["journeys"]["community_board"] = {"empty_staff_controlled_state": board_ok, "publication_disabled_and_no_requests": board_config_ok, "noindex_until_approved_content": page.locator('meta[name="robots"]').get_attribute("content") == "noindex, follow", "sitemap_omits_empty_board": "community-board" not in board_sitemap.casefold()}
 
             # Founder bio and key brand image checks.
             page.set_viewport_size({"width": 390, "height": 844})
@@ -414,7 +484,7 @@ def main():
     failed = failed or not all(value is True for key, value in housing_insights.items() if isinstance(value, bool))
     failed = failed or not results["journeys"].get("founder_photo_mobile", {}).get("loaded", False)
     intake = results["journeys"].get("new_client_intake", {})
-    failed = failed or not all(intake.get(key) for key in ("homepage_notice", "secure_steps_and_online_forms_unavailable", "no_jotform_or_invitation_links_published", "secure_route_noindex_nofollow", "no_stale_pause_copy"))
+    failed = failed or not all(intake.get(key) for key in ("homepage_notice", "downloadable_forms_and_secure_instructions", "no_jotform_or_invitation_links_published", "secure_route_noindex_nofollow", "no_stale_pause_copy"))
     partners = results["journeys"].get("partners_page", {})
     failed = failed or not all(partners.get(key) for key in ("homepage_callout", "content_scope_and_limitations", "verified_contact_links_no_form"))
 

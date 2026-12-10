@@ -7,13 +7,16 @@ This repository contains the public static website for Anchor Support Service LL
 - Home: `/`
 - Housing insights and community progress: `/housing-insights/`
 - Careers: `/careers/`
+- Community Needs Board: `/community-board/` (noindex and empty until owner-approved requests are enabled)
 - Privacy Policy (canonical): `/policy.html`
 - Legacy Privacy Policy URL: `/privacy-policy.html` redirects to `/policy.html`
-- Secure paperwork status: `/secure-paperwork.html`
+- Referrals & Forms: `/secure-paperwork.html`
 
-The Careers page currently announces that Anchor is not hiring or accepting new employment applications. The previous applicant job-description PDF and its generator remain in the repository but are excluded from the published site while applications are closed. New-client inquiries are open; secure online Jotform signing remains unavailable.
+The Careers page currently announces that Anchor is not hiring or accepting new employment applications. The previous applicant job-description PDF and its generator remain in the repository but are excluded from the published site while applications are closed. New-client inquiries are open. Referrals & Forms provides verified blank fillable PDF downloads and a general email request for approved secure submission instructions. Public Jotform dependencies are removed; completed forms must not be returned by ordinary email. See `docs/PUBLIC_FORMS.md`.
 
 Housing Insights is generated from `housing-insights/housing-insights-data.json` and `housing-insights/page-template.html` by `.github/site-tools/build_housing_insights.py`. Update its `lastUpdated` value only after editorial review. Its source list is curated, not an automatic feed.
+
+Repeated company facts, intake/hiring states, and dated holiday closures are maintained in `.github/site-tools/public_site_config.json` and rendered by `.github/site-tools/build_site.py`. Read `docs/WEBSITE_MASTER.md` for the source map and `docs/COMMUNITY_BOARD_OPERATIONS.md` before changing board or staff-profile content. The board stays unpublished in search and contains no active listing by default.
 
 ## Local website QA
 
