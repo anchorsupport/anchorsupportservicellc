@@ -10,7 +10,7 @@ from pypdf.generic import IndirectObject
 
 APPROVED = {
     "anchor-medicaid-verification-consent.pdf": (18, "ae453a0f12b91af4496513097f3794980d6e8fab4fdeaa93cb2de37c82342e39"),
-    "anchor-tss-referral-fillable.pdf": (82, "3832df3af9274a1295125f119c677f9a7bbd1f4ba58c1aedb727597eae439b51"),
+    "anchor-tss-referral-fillable.pdf": (82, "3b47b088847a6908bab8288df6d97986d77058175d186dddf50114b95936fdf0"),
     "montana-tss-referral.pdf": (82, "b14c60c0deb7ab3e6abff54911d281869f37016e0a88918a0bd6470186496cd8"),
 }
 
@@ -19,7 +19,7 @@ CONTACT_DESIGNEE = {
     "Designated Contact Name": "Anchor Support Service LLC",
     "Designated Contact Phone": "(406) 219-7035",
     "Designated Contact Email": "info@anchorsupportservice.com",
-    "Designated Contact Address": "3010 Santa Fe Ct, Suite 208\nMissoula, MT",
+    "Designated Contact Address": "3010 Santa Fe Ct, Suite 208\nMissoula, MT 59808",
 }
 
 

@@ -190,6 +190,7 @@ def render_tokens(html: str, config: dict, today: date | None = None) -> str:
         "{{OFFICE_ADDRESS}}": escape(config["office_address"]),
         "{{OFFICE_CITY}}": escape(config["office_city"]),
         "{{OFFICE_LOCALITY}}": escape(config["office_locality"]),
+        "{{OFFICE_POSTAL_CODE}}": escape(config["office_postal_code"]),
         "{{OFFICE_REGION_CODE}}": escape(config["office_region_code"]),
         "{{MAP_URL}}": escape(config["map_url"], quote=True).replace("&amp;amp;", "&amp;"),
         "{{BUSINESS_HOURS}}": config["business_hours"],
