@@ -41,6 +41,8 @@ EXTERNAL_EXPECTED = {
     "https://dphhs.mt.gov/assets/BHDD/HeartWaiver/606_TSS-application_fee_and_security_deposit_assistance_eff.1.1.25.pdf",
     "https://dphhs.mt.gov/bhdd/mentalhealthservices/Goal189",
     "https://dphhs.mt.gov/assets/BHDD/SubstanceAbuse/305NMGoal189.pdf",
+    "https://anchor-waivertrack-prod.azurewebsites.net/",
+    "https://anchor-waivertrack-prod.azurewebsites.net/.auth/login/aad?post_login_redirect_uri=%2F",
 }
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -180,6 +182,10 @@ def main():
                                 results["accessibility"].append({"path": path, "width": width, "issue": "housing_insights_missing_from_mobile_menu"})
                             if not page.locator('.site-nav a[href="/community-board/"]').is_visible():
                                 results["accessibility"].append({"path": path, "width": width, "issue": "community_board_missing_from_mobile_menu"})
+                            if not page.locator('.site-nav a[href="https://anchor-waivertrack-prod.azurewebsites.net/"]').is_visible():
+                                results["accessibility"].append({"path": path, "width": width, "issue": "staff_login_missing_from_mobile_menu"})
+                            if page.locator('.footer-nav a[href="https://anchor-waivertrack-prod.azurewebsites.net/"]').count() != 1:
+                                results["accessibility"].append({"path": path, "width": width, "issue": "staff_login_missing_from_footer"})
                             toggle.click()
                             if toggle.get_attribute("aria-expanded") != "false":
                                 results["accessibility"].append({"path": path, "width": width, "issue": "mobile_menu_did_not_close"})
@@ -192,6 +198,10 @@ def main():
                             results["accessibility"].append({"path": path, "width": width, "issue": "housing_insights_missing_from_desktop_nav"})
                         if not page.locator('.site-nav a[href="/community-board/"]').is_visible():
                             results["accessibility"].append({"path": path, "width": width, "issue": "community_board_missing_from_desktop_nav"})
+                        if not page.locator('.site-nav a[href="https://anchor-waivertrack-prod.azurewebsites.net/"]').is_visible():
+                            results["accessibility"].append({"path": path, "width": width, "issue": "staff_login_missing_from_desktop_nav"})
+                        if page.locator('.footer-nav a[href="https://anchor-waivertrack-prod.azurewebsites.net/"]').count() != 1:
+                            results["accessibility"].append({"path": path, "width": width, "issue": "staff_login_missing_from_footer"})
                         if page.locator(".nav-toggle").is_visible():
                             results["accessibility"].append({"path": path, "width": width, "issue": "desktop_menu_toggle_visible"})
 
@@ -249,8 +259,18 @@ def main():
                 response = page.request.get(base + asset)
                 if response.status != 200:
                     results["failed_local_requests"].append({"asset": asset, "status": response.status})
-            portal = page.request.get(base + "/waivertrack/")
-            results["journeys"]["waivertrack_public_route"] = {"status": portal.status, "checked_login": False}
+            portal = page.goto(base + "/waivertrack/", wait_until="networkidle")
+            portal_html = page.locator("body").inner_text()
+            portal_link = page.locator(".waivertrack-action a")
+            login_href = portal_link.get_attribute("href") if portal_link.count() == 1 else ""
+            portal_login_ok = (
+                portal.status == 200
+                and "Invited and authorized Anchor staff only." in portal_html
+                and login_href == "https://anchor-waivertrack-prod.azurewebsites.net/.auth/login/aad?post_login_redirect_uri=%2F"
+            )
+            results["journeys"]["waivertrack_public_route"] = {"status": portal.status, "production_login_target": portal_login_ok, "checked_login": False}
+            if not portal_login_ok:
+                results["internal_links"].append({"path": "/waivertrack/", "issue": "staff_login_target_or_invitation_copy_invalid"})
             missing_route = page.request.get(base + "/qa-route-that-does-not-exist")
             results["journeys"]["missing_route"] = {"status": missing_route.status}
             if missing_route.status != 404:
