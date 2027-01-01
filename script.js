@@ -112,3 +112,9 @@ if (securePaperworkSection && securePaperworkLinks.length) {
     });
   });
 }
+
+// Dedicated information pages retain the old detailed homepage anchors.
+const legacyInformationAnchors={'#move-in-assistance':'/services.html#move-in-assistance','#additional-housing-resources':'/services.html#additional-housing-resources','#heart-medicaid':'/services.html#heart-medicaid'};
+if(location.pathname==='/'&&legacyInformationAnchors[location.hash])location.replace(legacyInformationAnchors[location.hash]);
+document.querySelectorAll('.site-nav a').forEach(link=>{if(new URL(link.href).pathname===location.pathname&&!new URL(link.href).hash)link.setAttribute('aria-current','page')});
+document.querySelectorAll('.nav-more').forEach(menu=>{menu.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}});menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>menu.open=false))});

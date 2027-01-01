@@ -22,6 +22,9 @@ PUBLIC_FILES = (
     "CNAME",
     "404.html",
     "index.html",
+    "about.html",
+    "services.html",
+    "resources.html",
     "policy.html",
     "privacy-policy.html",
     "secure-paperwork.html",
@@ -110,16 +113,16 @@ def render_staff_profiles(profiles: list[dict]) -> str:
         if not required.issubset(profile) or profile["approved"] is not True:
             raise ValueError("Staff profiles require approved submissions before publication")
         bio = escape(profile["bio"])
-        if not bio.strip():
+        if not bio.strip() and profile.get("name_role_only") is not True:
             raise ValueError("Approved staff profiles must include a reviewed biography")
-        photo = ""
+        photo = '<span class="staff-profile-initials" aria-hidden="true">'+escape(''.join(word[0] for word in profile['name'].split()[:2]))+'</span>'
         if profile.get("photo"):
             photo = f'<img class="staff-profile-photo" src="{escape(profile["photo"], quote=True)}" alt="{escape(profile["photo_alt"])}" loading="lazy" decoding="async" />'
         cards.append(
             '<article class="staff-profile-card">'
             f'{photo}<div><h3>{escape(profile["name"])}</h3>'
             f'<p class="staff-profile-role">{escape(profile["role"])}</p>'
-            f'<p>{bio}</p></div></article>'
+            + (f'<p>{bio}</p>' if bio.strip() else '')+'</div></article>'
         )
     return "\n".join(cards)
 

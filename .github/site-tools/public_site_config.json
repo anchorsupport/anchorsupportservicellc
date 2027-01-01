@@ -6,7 +6,11 @@
   "office_postal_code": "59808",
   "office_region_code": "MT",
   "map_url": "https://www.google.com/maps/search/?api=1&query=3010%20Santa%20Fe%20Ct%20Suite%20208%20Missoula%20MT%2059808",
-  "mailing_address_lines": ["PO Box 17021", "3150 Great Northern Loop", "Missoula, Montana 59808-7021"],
+  "mailing_address_lines": [
+    "PO Box 17021",
+    "3150 Great Northern Loop",
+    "Missoula, Montana 59808-7021"
+  ],
   "phone_display": "(406) 219-7035",
   "phone_tel": "4062197035",
   "phone_e164": "+1-406-219-7035",
@@ -21,12 +25,48 @@
   "intake_status": "open",
   "community_board_listings": [],
   "community_board_enabled": false,
-  "approved_staff_profiles": [],
+  "approved_staff_profiles": [
+    {
+      "name": "Tonya Chaussee",
+      "role": "Housing Navigator / Tenancy Specialist",
+      "approved": true,
+      "bio": "Compassionate Housing Navigator and Peer Support Specialist dedicated to serving vulnerable populations through honesty, open-mindedness, and willingness. Experienced in housing navigation, crisis support, homelessness services, and resource coordination, helping individuals build stability, resilience, and hope for long-term success."
+    },
+    {
+      "name": "Katie Mitchell",
+      "role": "Housing Navigator / TSS",
+      "approved": true,
+      "bio": "",
+      "name_role_only": true
+    }
+  ],
   "holidays": [
-    {"date": "2026-11-26", "name": "Thanksgiving Day", "kind": "closed"},
-    {"date": "2026-12-24", "name": "Christmas Eve", "kind": "early_close", "time": "1:00 PM"},
-    {"date": "2026-12-25", "name": "Christmas Day", "kind": "closed"},
-    {"date": "2026-12-31", "name": "New Year's Eve", "kind": "early_close", "time": "1:00 PM"},
-    {"date": "2027-01-01", "name": "New Year's Day", "kind": "closed"}
+    {
+      "date": "2026-11-26",
+      "name": "Thanksgiving Day",
+      "kind": "closed"
+    },
+    {
+      "date": "2026-12-24",
+      "name": "Christmas Eve",
+      "kind": "early_close",
+      "time": "1:00 PM"
+    },
+    {
+      "date": "2026-12-25",
+      "name": "Christmas Day",
+      "kind": "closed"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "New Year's Eve",
+      "kind": "early_close",
+      "time": "1:00 PM"
+    },
+    {
+      "date": "2027-01-01",
+      "name": "New Year's Day",
+      "kind": "closed"
+    }
   ]
 }
