@@ -27,7 +27,7 @@ EXTERNAL_EXPECTED = {
     "https://montanafairhousing.org/",
     "https://www.hud.gov/",
     "https://mountainline.com/",
-    "https://docs.google.com/forms/d/e/1FAIpQLSeae9eGYlUxB4MeFz2V6wtrWI_awH7uM_E0AykRIPcDMjRBGQ/viewform",
+    "https://anchor-waivertrack-prod.azurewebsites.net/secure-sign?flow=prospect",
     "https://www.ci.missoula.mt.us/3472/Housing-Assessment-Report",
     "https://www.missoulaparks.org/3112/Houseless-Data",
     "https://ravallicounty.gov/ArchiveCenter/ViewFile/Item/20329",
@@ -312,7 +312,7 @@ def main():
                 office_text = page.locator(".office-update-card").inner_text()
                 map_queries = page.locator('#contact a[href^="https://www.google.com/maps/search/"], .office-update-card a[href^="https://www.google.com/maps/search/"]').evaluate_all("els => els.map(a => new URL(a.href).searchParams.get('query') || '')")
                 office_maps_use_suite_208 = len(map_queries) == 2 and all("Suite 208" in query and "228" not in query for query in map_queries)
-                questionnaire = page.locator('#contact a[href="https://docs.google.com/forms/d/e/1FAIpQLSeae9eGYlUxB4MeFz2V6wtrWI_awH7uM_E0AykRIPcDMjRBGQ/viewform"]')
+                questionnaire = page.locator('#contact a[href="https://anchor-waivertrack-prod.azurewebsites.net/secure-sign?flow=prospect"]')
                 holiday_card = page.locator("#holiday-office-closures")
                 holiday_text = holiday_card.inner_text() if holiday_card.count() else ""
                 today = datetime.now(ZoneInfo("America/Denver")).date()
@@ -335,7 +335,7 @@ def main():
                     and ("Christmas Eve" not in holiday_text or "office closes at 1:00 PM" in holiday_text)
                     and ("New Year's Eve" not in holiday_text or "office closes at 1:00 PM" in holiday_text)
                 )
-                expected_contact = ["(406) 219-7035", "(406) 540-7982", "info@anchorsupportservice.com", "accepting new-client inquiries", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available", "PO Box 17021", "3150 Great Northern Loop", "General Interest Questionnaire", "not a secure Medicaid enrollment form", "Do not submit sensitive medical, Medicaid, or identifying information"]
+                expected_contact = ["(406) 219-7035", "(406) 540-7982", "info@anchorsupportservice.com", "current application, waitlist or pause availability", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available", "PO Box 17021", "3150 Great Northern Loop", "Start guided forms", "staff reviews before Intake", "Do not submit sensitive medical, Medicaid, or identifying information"]
                 if upcoming:
                     expected_contact.append("Upcoming Holiday Office Closures")
                 contact_ok = all(s in contact_text for s in expected_contact) and all(s.casefold() in office_text.casefold() for s in ["Office Location Update", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available"]) and questionnaire.count() == 1 and questionnaire.get_attribute("target") == "_blank" and "noopener" in (questionnaire.get_attribute("rel") or "") and page.locator('#contact a[href="tel:4062197035"]').count() >= 1 and page.locator('#contact a[href="secure-paperwork.html"]').inner_text() == "Referrals & Forms" and page.locator('#contact a[href^="https://www.google.com/maps/search/"]').count() == 1 and page.locator('.office-update-card a[href^="https://www.google.com/maps/search/"]').count() == 1 and office_maps_use_suite_208 and holiday_ok
@@ -351,7 +351,7 @@ def main():
 
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(base + "/", wait_until="networkidle")
-            intake_notice_ok = "New client inquiries are open." in page.locator(".intake-notice").inner_text() and page.locator('.intake-notice').count() == 1
+            intake_notice_ok = "Start an inquiry or check current availability." in page.locator(".intake-notice").inner_text() and page.locator('.intake-notice').count() == 1
             page.goto(base + "/secure-paperwork.html", wait_until="networkidle")
             secure_meta = page.locator('meta[name="robots"]').get_attribute("content")
             secure_text = page.locator("main").inner_text()
@@ -375,23 +375,26 @@ def main():
             mail_parts = urlparse(mail)
             mail_query = parse_qs(mail_parts.query)
             generic_mail_ok = mail_parts.path == "info@anchorsupportservice.com" and mail_query == {"subject": ["Secure submission instructions"], "body": ["Hello Anchor, please provide approved secure submission instructions for referral forms. Thank you."]}
-            secure_intake_ok = secure_meta == "noindex, nofollow" and all(s in secure_text + " " + steps_text for s in ["Step 1", "Medicaid Eligibility Verification Consent", "Step 2", "Anchor-prefilled Montana TSS Referral", "member must expressly choose any correspondence permissions", "Step 3", "only after Medicaid eligibility has been reviewed", "does not guarantee eligibility, Medicaid authorization, housing assistance", "Do not send confidential documents through ordinary, unsecured email.", "not an ongoing rental assistance program", "September 21, 2026", "Mountain Pacific"]) and downloads_ok and generic_mail_ok and no_published_jotform_link and step1_open and step2_expands and step2_collapses and page.locator("iframe, form").count() == 0 and page.locator('a[href="tel:4062197035"]').count() >= 1
+            guided_link = page.get_by_role("link", name="Start guided forms", exact=True)
+            guided_link_ok = guided_link.count() == 1 and guided_link.is_visible() and guided_link.get_attribute("href") == "https://anchor-waivertrack-prod.azurewebsites.net/secure-sign?flow=prospect" and guided_link.get_attribute("target") == "_blank" and "noopener" in (guided_link.get_attribute("rel") or "")
+            guided_copy_ok = all(text in secure_text for text in ("Medicaid ID, leave it blank", "waitlisted or paused", "Staff reviews your forms before starting Intake", "does not guarantee"))
+            secure_intake_ok = guided_link_ok and guided_copy_ok and secure_meta == "noindex, nofollow" and all(s in secure_text + " " + steps_text for s in ["Step 1", "Medicaid Eligibility Verification Consent", "Step 2", "Anchor-prefilled Montana TSS Referral", "member must expressly choose any correspondence permissions", "Step 3", "only after Medicaid eligibility has been reviewed", "does not guarantee eligibility, Medicaid authorization, housing assistance", "Do not send confidential documents through ordinary, unsecured email.", "not an ongoing rental assistance program", "September 21, 2026", "Mountain Pacific"]) and downloads_ok and generic_mail_ok and no_published_jotform_link and step1_open and step2_expands and step2_collapses and page.locator("iframe, form").count() == 0 and page.locator('a[href="tel:4062197035"]').count() >= 1
             stale_pause_copy = re.compile(r"paused from accepting new clients|new client pause|intake (?:is )?paused|paperwork (?:is )?paused", re.I)
             public_html = [root / "index.html", root / "careers" / "index.html", root / "secure-paperwork.html"]
             no_stale_intake_pause = all(not stale_pause_copy.search(file.read_text(encoding="utf-8")) for file in public_html)
-            results["journeys"]["new_client_intake"] = {"homepage_notice": intake_notice_ok, "downloadable_forms_and_secure_instructions": secure_intake_ok, "step1_open": step1_open, "step2_expandable_and_collapsible": step2_expands and step2_collapses, "no_jotform_or_invitation_links_published": no_published_jotform_link, "secure_route_noindex_nofollow": secure_meta == "noindex, nofollow", "no_stale_pause_copy": no_stale_intake_pause}
+            results["journeys"]["new_client_intake"] = {"homepage_notice": intake_notice_ok, "guided_link_and_paper_alternatives": secure_intake_ok, "step1_open": step1_open, "step2_expandable_and_collapsible": step2_expands and step2_collapses, "no_jotform_or_invitation_links_published": no_published_jotform_link, "secure_route_noindex_nofollow": secure_meta == "noindex, nofollow", "no_stale_pause_copy": no_stale_intake_pause}
 
             results["journeys"]["public_forms"] = forms_results
 
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(base + "/", wait_until="networkidle")
-            hero_questionnaire = page.locator('.hero-actions a[href="https://docs.google.com/forms/d/e/1FAIpQLSeae9eGYlUxB4MeFz2V6wtrWI_awH7uM_E0AykRIPcDMjRBGQ/viewform"]')
+            hero_questionnaire = page.locator('.hero-actions a[href="https://anchor-waivertrack-prod.azurewebsites.net/secure-sign?flow=prospect"]')
             hero_questionnaire_box = hero_questionnaire.bounding_box() if hero_questionnaire.count() == 1 else None
             results["journeys"]["homepage_questionnaire"] = {
                 "visible_near_top": hero_questionnaire.count() == 1 and hero_questionnaire.is_visible() and hero_questionnaire_box is not None and 0 <= hero_questionnaire_box["y"] < 844,
                 "opens_safely_in_new_tab": hero_questionnaire.get_attribute("target") == "_blank" and "noopener" in (hero_questionnaire.get_attribute("rel") or ""),
                 "sensitive_information_warning": "Do not include sensitive medical, Medicaid, or identifying information" in page.locator(".hero-questionnaire-note").inner_text(),
-                "contact_section_link_retained": page.locator('#contact a[href="https://docs.google.com/forms/d/e/1FAIpQLSeae9eGYlUxB4MeFz2V6wtrWI_awH7uM_E0AykRIPcDMjRBGQ/viewform"]').count() == 1,
+                "contact_section_link_retained": page.locator('#contact a[href="https://anchor-waivertrack-prod.azurewebsites.net/secure-sign?flow=prospect"]').count() == 1,
             }
             insights_preview = page.locator('.housing-insights-preview a[href="/housing-insights/"]')
             results["journeys"]["homepage_housing_insights_preview"] = {
@@ -503,7 +506,7 @@ def main():
     failed = failed or not all(value is True for key, value in housing_insights.items() if isinstance(value, bool))
     failed = failed or not results["journeys"].get("founder_photo_mobile", {}).get("loaded", False)
     intake = results["journeys"].get("new_client_intake", {})
-    failed = failed or not all(intake.get(key) for key in ("homepage_notice", "downloadable_forms_and_secure_instructions", "no_jotform_or_invitation_links_published", "secure_route_noindex_nofollow", "no_stale_pause_copy"))
+    failed = failed or not all(intake.get(key) for key in ("homepage_notice", "guided_link_and_paper_alternatives", "no_jotform_or_invitation_links_published", "secure_route_noindex_nofollow", "no_stale_pause_copy"))
     partners = results["journeys"].get("partners_page", {})
     failed = failed or not all(partners.get(key) for key in ("homepage_callout", "content_scope_and_limitations", "verified_contact_links_no_form"))
 
