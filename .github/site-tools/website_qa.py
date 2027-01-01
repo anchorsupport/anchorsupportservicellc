@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 from forms_qa import verify_forms
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
-PAGES = ["/", "/careers/", "/partners/", "/housing-insights/", "/community-board/", "/policy.html", "/secure-paperwork.html", "/waivertrack/", "/404.html"]
+PAGES = ["/", "/about.html", "/services.html", "/resources.html", "/careers/", "/partners/", "/housing-insights/", "/community-board/", "/policy.html", "/secure-paperwork.html", "/waivertrack/", "/404.html"]
 VIEWPORTS = [320, 360, 375, 390, 430, 768, 900, 1024, 1366, 1440, 1920]
 EXTERNAL_EXPECTED = {
     "https://www.dphhs.mt.gov/medicaidchanges/",
@@ -171,6 +171,7 @@ def main():
                             toggle.click()
                             if toggle.get_attribute("aria-expanded") != "true":
                                 results["accessibility"].append({"path": path, "width": width, "issue": "aria_expanded_not_set"})
+                            page.locator(".nav-more > summary").click()
                             if not page.locator('.site-nav a[href="/careers/"]').is_visible():
                                 results["accessibility"].append({"path": path, "width": width, "issue": "careers_missing_from_mobile_menu"})
                             if not page.locator('.site-nav a[href="/partners/"]').is_visible():
@@ -189,6 +190,7 @@ def main():
                             if toggle.get_attribute("aria-expanded") != "false":
                                 results["accessibility"].append({"path": path, "width": width, "issue": "mobile_menu_did_not_close"})
                     if path != "/waivertrack/" and width >= 1366:
+                        page.locator(".nav-more > summary").click()
                         if not page.locator('.site-nav a[href="/careers/"]').is_visible():
                             results["accessibility"].append({"path": path, "width": width, "issue": "careers_missing_from_desktop_nav"})
                         if not page.locator('.site-nav a[href="/partners/"]').is_visible():
@@ -297,6 +299,7 @@ def main():
                 menu_policy_ok = True
                 if width <= 768:
                     page.locator(".nav-toggle").click()
+                    page.locator('.nav-more > summary').click()
                     page.locator('.site-nav a[href="/policy.html"]').click()
                     menu_policy_ok = urlparse(page.url).path == "/policy.html" and page.get_by_role("heading", name="Privacy Policy").count() == 1
                 else:
@@ -307,10 +310,13 @@ def main():
                 policy_ok = "Information We May Collect" in policy_text and "Children's Privacy" in policy_text and "Contact Information" in policy_text
                 page.locator('.policy-toc a[href="#contact-information"]').click()
                 policy_contact_ok = page.locator("#contact-information").is_visible() and page.locator('#contact-information a[href="mailto:info@anchorsupportservice.com"]').count() == 1 and page.locator('#contact-information a[href="tel:4062197035"]').count() == 1
+                page.goto(base + "/about.html", wait_until="networkidle")
+                office_text = page.locator(".office-update-card").inner_text()
+                office_map_count = page.locator('.office-update-card a[href^="https://www.google.com/maps/search/"]').count()
+                office_queries = page.locator('.office-update-card a[href^="https://www.google.com/maps/search/"]').evaluate_all("els => els.map(a => new URL(a.href).searchParams.get('query') || '')")
                 page.goto(base + "/#contact", wait_until="networkidle")
                 contact_text = page.locator("#contact").inner_text()
-                office_text = page.locator(".office-update-card").inner_text()
-                map_queries = page.locator('#contact a[href^="https://www.google.com/maps/search/"], .office-update-card a[href^="https://www.google.com/maps/search/"]').evaluate_all("els => els.map(a => new URL(a.href).searchParams.get('query') || '')")
+                map_queries = office_queries + page.locator('#contact a[href^="https://www.google.com/maps/search/"]').evaluate_all("els => els.map(a => new URL(a.href).searchParams.get('query') || '')")
                 office_maps_use_suite_208 = len(map_queries) == 2 and all("Suite 208" in query and "228" not in query for query in map_queries)
                 questionnaire = page.locator('#contact a[href="https://anchor-waivertrack-prod.azurewebsites.net/secure-sign?flow=prospect"]')
                 holiday_card = page.locator("#holiday-office-closures")
@@ -338,7 +344,7 @@ def main():
                 expected_contact = ["(406) 219-7035", "(406) 540-7982", "info@anchorsupportservice.com", "current application, waitlist or pause availability", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available", "PO Box 17021", "3150 Great Northern Loop", "Start guided forms", "staff reviews before Intake", "Do not submit sensitive medical, Medicaid, or identifying information"]
                 if upcoming:
                     expected_contact.append("Upcoming Holiday Office Closures")
-                contact_ok = all(s in contact_text for s in expected_contact) and all(s.casefold() in office_text.casefold() for s in ["Office Location Update", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available"]) and questionnaire.count() == 1 and questionnaire.get_attribute("target") == "_blank" and "noopener" in (questionnaire.get_attribute("rel") or "") and page.locator('#contact a[href="tel:4062197035"]').count() >= 1 and page.locator('#contact a[href="secure-paperwork.html"]').inner_text() == "Referrals & Forms" and page.locator('#contact a[href^="https://www.google.com/maps/search/"]').count() == 1 and page.locator('.office-update-card a[href^="https://www.google.com/maps/search/"]').count() == 1 and office_maps_use_suite_208 and holiday_ok
+                contact_ok = all(s in contact_text for s in expected_contact) and all(s.casefold() in office_text.casefold() for s in ["Office Location Update", "3010 Santa Fe Ct, Suite 208", "By Appointment Only", "Walk-ins are not available"]) and questionnaire.count() == 1 and questionnaire.get_attribute("target") == "_blank" and "noopener" in (questionnaire.get_attribute("rel") or "") and page.locator('#contact a[href="tel:4062197035"]').count() >= 1 and page.locator('#contact a[href="secure-paperwork.html"]').inner_text() == "Referrals & Forms" and page.locator('#contact a[href^="https://www.google.com/maps/search/"]').count() == 1 and office_map_count == 1 and office_maps_use_suite_208 and holiday_ok
                 page.goto(base + "/policy.html", wait_until="networkidle")
                 overflow_after_zoom = []
                 for zoom_width in [int(width/1.25), int(width/2)] if width <= 430 else []:
@@ -399,8 +405,8 @@ def main():
             insights_preview = page.locator('.housing-insights-preview a[href="/housing-insights/"]')
             results["journeys"]["homepage_housing_insights_preview"] = {
                 "visible": insights_preview.count() == 1 and insights_preview.is_visible(),
-                "labelled": insights_preview.count() == 1 and insights_preview.inner_text().strip() == "Explore Housing Insights",
-                "heading_and_description": "Understanding Montana's Housing Challenges" in page.locator(".housing-insights-preview").inner_text() and "Explore housing statistics" in page.locator(".housing-insights-preview").inner_text(),
+                "labelled": insights_preview.count() == 1 and insights_preview.inner_text().strip() == "View Housing Insights →",
+                "heading_and_description": "Housing insights" in page.locator(".housing-insights-preview").inner_text() and "sourced information" in page.locator(".housing-insights-preview").inner_text(),
             }
             page.goto(base + "/housing-insights/", wait_until="networkidle")
             insight_text = page.locator("main").inner_text()
@@ -444,12 +450,18 @@ def main():
             partner_contact_ok = page.locator('#partner-contact a[href="tel:4062197035"]').count() == 1 and page.locator('#partner-contact a[href="mailto:info@anchorsupportservice.com"]').count() == 1 and page.locator('#partner-contact form').count() == 0 and page.locator('meta[name="robots"]').get_attribute("content") == "index, follow"
             results["journeys"]["partners_page"] = {"homepage_callout": home_partner_link, "content_scope_and_limitations": partner_content_ok, "verified_contact_links_no_form": partner_contact_ok}
 
-            page.goto(base + "/", wait_until="networkidle")
+            page.goto(base + "/services.html", wait_until="networkidle")
             service_text = page.locator("#services").inner_text()
             service_links = page.locator("#services a[target='_blank']")
             service_content_ok = all(term in service_text for term in ["Housing search and navigation", "Rental applications and documents", "Tenancy retention", "Landlord communication", "Housing budgeting and planning", "Community resource navigation", "Individualized housing stabilization", "Housing Application & Move-In Assistance", "application fees", "security deposits", "provider approval", "prior authorization", "Additional Housing Stabilization Resources", "Individualized Specialized Services Program (Goal 189)", "Eligibility and funding are determined", "not guaranteed"]) and "$" not in service_text and "Anchor does not represent itself as a Goal 189 administering provider" in service_text
             service_sources_ok = service_links.count() == 5 and service_links.evaluate_all("els => els.every(a => a.rel.includes('noopener') && a.rel.includes('noreferrer'))")
-            no_placeholder_staff = page.locator("#staff-profiles").count() == 1 and page.locator("#staff-profiles").inner_text().strip() == "" and not any(name in page.locator("#team").inner_text() for name in ["Katie Mitchell", "Tonya Chaussee"])
+            page.goto(base + "/about.html", wait_until="networkidle")
+            cards=page.locator("#staff-profiles .staff-profile-card")
+            no_placeholder_staff = cards.count()==len(site_config["approved_staff_profiles"]) and all(profile.get("approved") is True and cards.filter(has=page.get_by_role("heading",name=profile["name"],exact=True)).count()==1 for profile in site_config["approved_staff_profiles"])
+            katie=cards.filter(has=page.get_by_role("heading",name="Katie Mitchell",exact=True))
+            tonya=cards.filter(has=page.get_by_role("heading",name="Tonya Chaussee",exact=True))
+            no_placeholder_staff = no_placeholder_staff and katie.locator("p").count()==1 and katie.locator(".staff-profile-role").inner_text()=="Housing Navigator / TSS" and "Experienced in housing navigation, crisis support" in tonya.inner_text()
+            results["journeys"]["about_and_team"]={"approved_profiles_only":no_placeholder_staff,"linked_from_primary_navigation":page.locator('.site-nav a[href="/about.html"]').count()==1,"dedicated_page_h1":page.get_by_role("heading",level=1,name="About Anchor & Our Team").count()==1}
             results["journeys"]["service_descriptions"] = {"client_outcome_services_and_disclaimers": service_content_ok, "official_policy_sources": service_sources_ok, "no_unapproved_staff_profiles": no_placeholder_staff}
 
             page.goto(base + "/community-board/", wait_until="networkidle")
@@ -464,6 +476,7 @@ def main():
             page.goto(base + "/", wait_until="networkidle")
             page.keyboard.press("Tab")
             results["journeys"]["skip_link_keyboard_focus"] = page.evaluate("document.activeElement.classList.contains('skip-link') && document.activeElement.matches(':focus-visible')")
+            page.goto(base + "/about.html", wait_until="networkidle")
             founder = page.locator(".team-photo")
             if founder.count():
                 founder.scroll_into_view_if_needed()
@@ -500,6 +513,7 @@ def main():
     failed = failed or any(not all([v.get("homepage_no_openings_callout"),v.get("careers_navigation"),v.get("closed_careers_copy"),v.get("no_application_ctas"),v.get("no_job_posting_data"),v.get("closed_status_metadata"),v.get("retired_job_description_not_published"),v.get("mobile_menu_to_policy"),v.get("policy_readable"),v.get("policy_contact_section"),v.get("contact_links_intake_notice_questionnaire_and_holiday_closures"),v.get("office_map_links_use_suite_208"),v.get("holiday_closures_near_business_hours")]) or v.get("zoom_overflow") for k,v in results["journeys"].items() if k in ("mobile","desktop"))
     failed = failed or not results["journeys"].get("no_public_active_recruitment", {}).get("verified", False)
     failed = failed or not results["journeys"].get("office_suite_208", {}).get("no_old_suite_in_public_html", False)
+    failed = failed or not all(results["journeys"].get("about_and_team", {}).values())
     failed = failed or not all(results["journeys"].get("homepage_questionnaire", {}).values())
     failed = failed or not all(results["journeys"].get("homepage_housing_insights_preview", {}).values())
     housing_insights = results["journeys"].get("housing_insights", {})
